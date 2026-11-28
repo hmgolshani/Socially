@@ -6,19 +6,40 @@ import { Card, CardContent } from "@/components/ui/card";
 import {
   Field,
   FieldDescription,
+  FieldError,
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { loginSchema } from "@/schemas/auth.ts";
+import type { LoginFormValues } from "@/types/auth.ts";
+import { useForm } from "react-hook-form";
+
 
 export function LoginForm({ className, ...props }: ComponentProps<"div">) {
+  const form =useForm<LoginFormValues>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: {
+      email: "",
+      password: "",
+    },
+  })
+
+  const onSubmit = () => {
+    console.log("login ok");
+  }
+  
+  const {errors} =form.formState;
+  
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card className="overflow-hidden p-0">
         <CardContent className="grid p-0 md:grid-cols-2">
           <form
             className="p-6 md:p-8"
-            onSubmit={(event) => event.preventDefault()}
+            onSubmit={form.handleSubmit(onSubmit)}
+            noValidate
           >
             <FieldGroup className="gap-6">
               <div className="flex flex-col gap-2 text-center">
@@ -28,27 +49,29 @@ export function LoginForm({ className, ...props }: ComponentProps<"div">) {
                 </p>
               </div>
 
-              <Field>
+              <Field data-invalid={!!errors.email}>
                 <FieldLabel htmlFor="email">Email</FieldLabel>
                 <Input
                   id="email"
-                  name="email"
                   type="email"
                   autoComplete="email"
                   placeholder="m@example.com"
-                  required
+                  aria-invalid={!!errors.email}
+                  {...form.register("email")}
                 />
+                <FieldError errors={[errors.email]} />
               </Field>
 
-              <Field>
+              <Field data-invalid={!!errors.password}>
                 <FieldLabel htmlFor="password">Password</FieldLabel>
                 <Input
                   id="password"
-                  name="password"
                   type="password"
                   autoComplete="current-password"
-                  required
+                  aria-invalid={!!errors.password}
+                  {...form.register("password")}
                 />
+                <FieldError errors={[errors.password]} />
               </Field>
 
               <Button type="submit" className="w-full cursor-pointer">
@@ -74,7 +97,8 @@ export function LoginForm({ className, ...props }: ComponentProps<"div">) {
       <p className="px-4 text-center text-xs leading-relaxed text-muted-foreground">
         By clicking continue, you agree to our{" "}
         <span className="underline underline-offset-4">Terms of Service</span>{" "}
-        and <span className="underline underline-offset-4">Privacy Policy</span>.
+        and <span className="underline underline-offset-4">Privacy Policy</span>
+        .
       </p>
     </div>
   );
