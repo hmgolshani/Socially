@@ -5,20 +5,40 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   Field,
-  FieldDescription,
+  FieldDescription, FieldError,
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { useForm } from "react-hook-form";
+import type { RegisterFormValues } from "@/types/auth.ts";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { registerSchema } from "@/schemas/auth.ts";
 
 export function SignupForm({ className, ...props }: ComponentProps<"div">) {
+  const form = useForm<RegisterFormValues>({
+    resolver:zodResolver(registerSchema),
+    defaultValues:{
+      name:"",
+      email: "",
+      password: "",
+    },
+    });
+  
+  const onSubmit = () => {
+    console.log("register ok");
+  }
+  
+  const {errors} =form.formState;
+  
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card className="overflow-hidden p-0">
         <CardContent className="grid p-0 md:grid-cols-2">
           <form
             className="p-6 md:p-8"
-            onSubmit={(event) => event.preventDefault()}
+            onSubmit={form.handleSubmit(onSubmit)}
+            noValidate
           >
             <FieldGroup className="gap-6">
               <div className="flex flex-col gap-2 text-center">
@@ -28,39 +48,42 @@ export function SignupForm({ className, ...props }: ComponentProps<"div">) {
                 </p>
               </div>
 
-              <Field>
+              <Field data-invalid={!!errors.name}>
                 <FieldLabel htmlFor="name">Name</FieldLabel>
                 <Input
                   id="name"
-                  name="name"
                   type="text"
                   autoComplete="name"
                   placeholder="Enter your name"
-                  required
+                  {...form.register("name")}
+                  aria-invalid={!!errors.name}
                 />
+                <FieldError errors={[errors.name]} />
               </Field>
 
-              <Field>
+              <Field data-invalid={!!errors.email}>
                 <FieldLabel htmlFor="email">Email</FieldLabel>
                 <Input
                   id="email"
-                  name="email"
                   type="email"
                   autoComplete="email"
                   placeholder="m@example.com"
-                  required
+                  {...form.register("email")}
+                  aria-invalid={!!errors.email}
                 />
+                <FieldError errors={[errors.email]} />
               </Field>
 
-              <Field>
+              <Field data-invalid={!!errors.password}>
                 <FieldLabel htmlFor="password">Password</FieldLabel>
                 <Input
                   id="password"
-                  name="password"
                   type="password"
                   autoComplete="new-password"
-                  required
+                  {...form.register("password")}
+                  aria-invalid={!!errors.password}
                 />
+                <FieldError errors={[errors.password]} />
               </Field>
 
               <Button type="submit" className="w-full cursor-pointer">
