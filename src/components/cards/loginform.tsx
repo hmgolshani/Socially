@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -15,23 +15,43 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { loginSchema } from "@/schemas/auth.ts";
 import type { LoginFormValues } from "@/types/auth.ts";
 import { useForm } from "react-hook-form";
-
+import { useLogin } from "@/hooks/auth/useLogin.ts";
+import toast from "react-hot-toast";
+import { isAxiosError } from "axios";
 
 export function LoginForm({ className, ...props }: ComponentProps<"div">) {
-  const form =useForm<LoginFormValues>({
+  const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
       email: "",
       password: "",
     },
-  })
+  });
 
-  const onSubmit = () => {
-    console.log("login ok");
-  }
-  
-  const {errors} =form.formState;
-  
+  const { mutate, isPending } = useLogin();
+
+  const navigate = useNavigate();
+
+  const onSubmit = (value:LoginFormValues) => {
+    mutate(value, {
+      onSuccess: () => {
+        toast.success("Logged in successfully");
+        navigate("/",{replace:true})
+      },
+      onError: (error) => {
+        if (isAxiosError(error)) {
+          toast.error(
+            error.response?.data?.message || "Login failed. Please try again.",
+          );
+        } else {
+          toast.error("Something went wrong.");
+        }
+      },
+    });
+  };
+
+  const { errors } = form.formState;
+
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card className="overflow-hidden p-0">
@@ -74,7 +94,7 @@ export function LoginForm({ className, ...props }: ComponentProps<"div">) {
                 <FieldError errors={[errors.password]} />
               </Field>
 
-              <Button type="submit" className="w-full cursor-pointer">
+              <Button type="submit" loading={isPending} className="w-full cursor-pointer">
                 Login
               </Button>
 
