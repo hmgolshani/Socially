@@ -27,7 +27,7 @@ const Header = () => {
   const handleLogout = () => {
     logout(undefined, {
       onSuccess: () => {
-        toast.success("Logged successfully");
+        toast.success("Logged out successfully");
         setMobileOpen(false);
         navigate("/", { replace: true });
       },
