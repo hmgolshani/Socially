@@ -19,6 +19,7 @@ export function SignupForm({ className, ...props }: ComponentProps<"div">) {
   const form = useForm<RegisterFormValues>({
     resolver:zodResolver(registerSchema),
     defaultValues:{
+      name:"",
       email: "",
       password: "",
     },
