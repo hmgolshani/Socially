@@ -10,8 +10,10 @@ import AuthButton from "@/components/layouts/AuthButton.tsx";
 type MobileSidebarProps = {
   isAuthenticated: boolean;
   navLinkClass:(props:NavLinkRenderProps) => string ;
+  onLogout: () => void;
+  loading: boolean;
 }
-const MobileSidebar = ({isAuthenticated,navLinkClass}:MobileSidebarProps) => {
+const MobileSidebar = ({isAuthenticated,navLinkClass,onLogout,loading}:MobileSidebarProps) => {
   const [open,setOpen] =useState(false);
   return (
     <div className="flex items-center gap-4 lg:hidden">
@@ -26,7 +28,7 @@ const MobileSidebar = ({isAuthenticated,navLinkClass}:MobileSidebarProps) => {
           <SheetHeader>
             <SheetTitle>Menu</SheetTitle>
           </SheetHeader>
-          <nav className="px-5 flex flex-col items-center gap-4 py-4">
+          <nav className="flex flex-col items-center gap-4 px-5 py-4">
             {navItems
               .filter((item) => !item.requiresAuth || isAuthenticated)
               .map(({ to, label, icon: Icon }) => (
@@ -44,7 +46,8 @@ const MobileSidebar = ({isAuthenticated,navLinkClass}:MobileSidebarProps) => {
 
             <AuthButton
               isAuthenticated={isAuthenticated}
-              onClick={() => setOpen(false)}
+              onClick={isAuthenticated ?onLogout : undefined}
+              loading={loading}
             />
           </nav>
         </SheetContent>
