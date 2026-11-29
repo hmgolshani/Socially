@@ -8,7 +8,7 @@ import { BackToTop } from "@/components/ui/back-to-top.tsx";
 import { useSession } from "@/hooks/auth/useSession.ts";
 
 const Layout = () => {
-  const { data: session} = useSession();
+  const { data: session,isPending} = useSession();
   const isAuthenticated = !!session?.data?.user;
 
   const currentUser = {
@@ -24,7 +24,7 @@ const Layout = () => {
   const showRecommendedUsers = isAuthenticated && !isNotificationsPage;
 
   //TODO top-20 after header
-
+if (isPending) return null
   return (
     <div>
       <Header />
