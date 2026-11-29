@@ -6,21 +6,24 @@ import HomePage from "@/pages/HomePage.tsx";
 import ProfilePage from "@/pages/ProfilePage.tsx";
 import NotFoundPage from "@/pages/NotFoundPage.tsx";
 import Layout from "@/components/layouts/Layout.tsx";
+import ProtectedRoute from "@/routes/ProtectedRoute.tsx";
+import GuestRoute from "@/routes/GuestRoute.tsx";
 
 const App = () => {
   return (
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<HomePage />} />
-        <Route path="notifications" element={<NotificationPage />} />
         <Route path="profile/:username" element={<ProfilePage />} />
+        <Route element={<ProtectedRoute />}>
+          <Route path="notifications" element={<NotificationPage />} />
+        </Route>
       </Route>
 
-      <Route path="login" element={<LoginPage />} />
-      <Route path="register" element={<RegisterPage />} />
-
-      
-
+      <Route element={<GuestRoute />}>
+        <Route path="login" element={<LoginPage />} />
+        <Route path="register" element={<RegisterPage />} />
+      </Route>
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );
