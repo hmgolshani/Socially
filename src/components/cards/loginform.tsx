@@ -40,8 +40,9 @@ export function LoginForm({ className, ...props }: ComponentProps<"div">) {
       },
       onError: (error) => {
         if (isAxiosError(error)) {
+          const data = error.response?.data;
           toast.error(
-            error.response?.data?.message || "Login failed. Please try again.",
+            (typeof data?.error === "string" ? data.error : data?.message) ||"Login failed. Please try again "
           );
         } else {
           toast.error("Something went wrong.");
