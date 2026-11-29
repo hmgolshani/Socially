@@ -5,10 +5,11 @@ import SideSignInCard from "@/components/cards/SideSignInCard.tsx";
 import RecommendedUserCard from "@/components/cards/recommendedCard/RecommendedUserCard.tsx";
 import { cn } from "cn";
 import { BackToTop } from "@/components/ui/back-to-top.tsx";
+import { useSession } from "@/hooks/auth/useSession.ts";
 
 const Layout = () => {
-  // Delete later :
-  const isAuthenticated = true;
+  const { data: session} = useSession();
+  const isAuthenticated = !!session?.data?.user;
 
   const currentUser = {
     name: "Seyed Ali Mousavi",
@@ -18,7 +19,7 @@ const Layout = () => {
   };
   // Delete later
 
-  const {pathname} = useLocation();
+  const { pathname } = useLocation();
   const isNotificationsPage = pathname === "/notifications";
   const showRecommendedUsers = isAuthenticated && !isNotificationsPage;
 
@@ -43,16 +44,17 @@ const Layout = () => {
           <Outlet />
         </main>
 
-        <aside className="hidden xl:block">
-          <div className="top-20 sticky">
-            {showRecommendedUsers && <RecommendedUserCard />}
-          </div>
-        </aside>
+        {showRecommendedUsers && (
+          <aside className="hidden xl:block">
+            <div className="sticky top-20">
+              {showRecommendedUsers && <RecommendedUserCard />}
+            </div>
+          </aside>
+        )}
       </div>
-      <BackToTop threshold={400} className="bottom-6 right-6 cursor-pointer" />
+      <BackToTop threshold={400} className="right-6 bottom-6 cursor-pointer" />
     </div>
   );
 };
 
 export default Layout;
-
