@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -14,19 +14,40 @@ import { useForm } from "react-hook-form";
 import type { RegisterFormValues } from "@/types/auth.ts";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { registerSchema } from "@/schemas/auth.ts";
+import { useRegister } from "@/hooks/auth/useRegister.ts";
+import toast from "react-hot-toast";
+import { isAxiosError } from "axios";
 
 export function SignupForm({ className, ...props }: ComponentProps<"div">) {
   const form = useForm<RegisterFormValues>({
-    resolver:zodResolver(registerSchema),
-    defaultValues:{
-      name:"",
+    resolver: zodResolver(registerSchema),
+    defaultValues: {
+      name: "",
       email: "",
       password: "",
     },
+  });
+
+  const { mutate, isPending } = useRegister();
+
+  const navigate = useNavigate();
+
+  const onSubmit = (value:RegisterFormValues) => {
+    mutate(value, {
+      onSuccess: () => {
+        toast.success("Account created successfully");
+        navigate("/", { replace: true });
+      },
+      onError: (error) => {
+        if (isAxiosError(error)) {
+          toast.error(
+            error.response?.data?.message || "Registration failed . Please try again.",
+          );
+        } else {
+          toast.error("Something went wrong.");
+        }
+      },
     });
-  
-  const onSubmit = () => {
-    console.log("register ok");
   }
   
   const {errors} =form.formState;
@@ -86,7 +107,7 @@ export function SignupForm({ className, ...props }: ComponentProps<"div">) {
                 <FieldError errors={[errors.password]} />
               </Field>
 
-              <Button type="submit" className="w-full cursor-pointer">
+              <Button type="submit"  loading={isPending} className="w-full cursor-pointer">
                 Create Account
               </Button>
 
