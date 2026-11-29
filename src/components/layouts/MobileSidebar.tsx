@@ -1,6 +1,5 @@
 import { ModeToggle } from "@/components/ModeToggle.tsx";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet.tsx";
-import { useState } from "react";
 import { Button } from "@/components/ui/button.tsx";
 import { Menu} from "lucide-react";
 import { NavLink, type NavLinkRenderProps } from "react-router";
@@ -12,14 +11,15 @@ type MobileSidebarProps = {
   navLinkClass:(props:NavLinkRenderProps) => string ;
   onLogout: () => void;
   loading: boolean;
+  open:boolean;
+  onOpenChange:(open:boolean) => void;
 }
-const MobileSidebar = ({isAuthenticated,navLinkClass,onLogout,loading}:MobileSidebarProps) => {
-  const [open,setOpen] =useState(false);
+const MobileSidebar = ({isAuthenticated,navLinkClass,onLogout,loading ,open,onOpenChange}:MobileSidebarProps) => {
   return (
     <div className="flex items-center gap-4 lg:hidden">
       <ModeToggle />
 
-      <Sheet open={open} onOpenChange={setOpen}>
+      <Sheet open={open} onOpenChange={onOpenChange}>
         <SheetTrigger render={<Button size="icon" />} aria-label="Open menu">
           <Menu size={18} />
         </SheetTrigger>
@@ -37,7 +37,7 @@ const MobileSidebar = ({isAuthenticated,navLinkClass,onLogout,loading}:MobileSid
                   to={to}
                   end={to === "/"}
                   className={navLinkClass}
-                  onClick={() => setOpen(false)}
+                  onClick={() => onOpenChange(false)}
                 >
                   <Icon size={18} />
                   {label}

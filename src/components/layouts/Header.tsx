@@ -12,6 +12,7 @@ import AuthButton from "@/components/layouts/AuthButton.tsx";
 import { useSession } from "@/hooks/auth/useSession.ts";
 import { useLogout } from "@/hooks/auth/useLogout.ts";
 import toast from "react-hot-toast";
+import { useState } from "react";
 
 const Header = () => {
   const { data: session } = useSession();
@@ -21,10 +22,13 @@ const Header = () => {
 
   const { mutate: logout, isPending } = useLogout();
 
+  const [mobileOpen, setMobileOpen] = useState(false);
+
   const handleLogout = () => {
     logout(undefined, {
       onSuccess: () => {
         toast.success("Logged successfully");
+        setMobileOpen(false);
         navigate("/", { replace: true });
       },
       onError: () => {
@@ -32,6 +36,7 @@ const Header = () => {
       },
     });
   };
+
   const navLinkClass = ({ isActive }: NavLinkRenderProps) =>
     cn(
       "flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors",
@@ -73,6 +78,8 @@ const Header = () => {
           navLinkClass={navLinkClass}
           onLogout={handleLogout}
           loading={isPending}
+          open={mobileOpen}
+          onOpenChange={setMobileOpen}
         />
       </div>
     </header>
