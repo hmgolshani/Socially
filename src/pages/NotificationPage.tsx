@@ -2,6 +2,7 @@ import { useState } from "react";
 import { BellOffIcon } from "lucide-react";
 import NotificationCard from "@/components/cards/NotificationCard.tsx";
 import NotificationSkeleton from "@/components/skeletons/NotificationSkeleton.tsx";
+import { Button } from "@/components/ui/button";
 import {
   Empty,
   EmptyDescription,
@@ -83,6 +84,12 @@ const NotificationPage = () => {
     setNotifications((prev) => prev.map((item) => ({ ...item, isRead: true })));
   };
 
+  const handleMarkAsRead = (id: string) => {
+    setNotifications((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, isRead: true } : item)),
+    );
+  };
+
   return (
     <section className="flex min-h-[calc(100vh-8rem)] flex-col overflow-hidden rounded-xl border border-layout-border bg-layout-card shadow-sm">
       <div className="flex items-center justify-between border-b border-layout-border px-4 py-4 sm:px-6">
@@ -95,13 +102,15 @@ const NotificationPage = () => {
               {unreadCount} unread
             </span>
             {unreadCount > 0 && (
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="xs"
                 onClick={handleMarkAllAsRead}
-                className="cursor-pointer rounded-full border border-layout-border px-3 py-1 text-xs font-medium text-content-primary transition-colors hover:bg-muted/50"
+                className="rounded-full"
               >
                 Mark as read
-              </button>
+              </Button>
             )}
           </div>
         )}
@@ -128,6 +137,7 @@ const NotificationPage = () => {
             <NotificationCard
               key={notification.id}
               notification={notification}
+              onMarkAsRead={handleMarkAsRead}
             />
           ))}
         </div>
