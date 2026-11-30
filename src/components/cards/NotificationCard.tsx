@@ -4,13 +4,14 @@ import {
   MessageCircleIcon,
   UserPlusIcon,
 } from "lucide-react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import UserAvatar from "@/components/ui/UserAvatar.tsx";
 import { formatTimeAgo } from "@/lib/date.ts";
 import { cn } from "@/lib/utils.ts";
 import type { Notification, NotificationType } from "@/types/notification.ts";
 
 type NotificationCardProps = {
   notification: Notification;
+  onMarkAsRead?: (id: string) => void;
 };
 
 const notificationConfig: Record<
@@ -38,29 +39,36 @@ const notificationConfig: Record<
   },
 };
 
-const NotificationCard = ({ notification }: NotificationCardProps) => {
+const NotificationCard = ({
+  notification,
+  onMarkAsRead,
+}: NotificationCardProps) => {
   const {
     icon: Icon,
     iconClassName,
     actionText,
   } = notificationConfig[notification.type];
 
+  const handleClick = () => {
+    if (!notification.isRead) {
+      onMarkAsRead?.(notification.id);
+    }
+  };
+
   return (
     <div
+      onClick={handleClick}
       className={cn(
         "flex items-start gap-3 border-b border-layout-border px-4 py-4 transition-colors hover:bg-muted/50 sm:px-6",
-        !notification.isRead && "bg-muted/40",
+        !notification.isRead && "cursor-pointer bg-muted/40",
       )}
     >
-      <Avatar size="lg">
-        <AvatarImage
-          src={notification.sender.image}
-          alt={notification.sender.name}
-        />
-        <AvatarFallback>
-          {notification.sender.name.charAt(0).toUpperCase()}
-        </AvatarFallback>
-      </Avatar>
+      <UserAvatar
+        src={notification.sender.image}
+        name={notification.sender.name}
+        username={notification.sender.username}
+        size="md"
+      />
 
       <div className="min-w-0 flex-1 space-y-2">
         <div className="flex items-start justify-between gap-2">
