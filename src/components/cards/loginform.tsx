@@ -56,7 +56,7 @@ export function LoginForm({ className, ...props }: ComponentProps<"div">) {
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card className="overflow-hidden p-0">
-        <CardContent className="grid p-0 md:grid-cols-2">
+        <CardContent className="grid p-0 ">
           <form
             className="p-6 md:p-8"
             onSubmit={form.handleSubmit(onSubmit)}
@@ -111,16 +111,11 @@ export function LoginForm({ className, ...props }: ComponentProps<"div">) {
             </FieldGroup>
           </form>
 
-          <div className="hidden bg-muted md:block" aria-hidden="true" />
+
         </CardContent>
       </Card>
 
-      <p className="px-4 text-center text-xs leading-relaxed text-muted-foreground">
-        By clicking continue, you agree to our{" "}
-        <span className="underline underline-offset-4">Terms of Service</span>{" "}
-        and <span className="underline underline-offset-4">Privacy Policy</span>
-        .
-      </p>
+
     </div>
   );
 }
