@@ -203,7 +203,7 @@
     @apply border-border outline-ring/50;
   }
   html {
-    @apply font-sans;
+    @apply bg-background font-sans;
     scroll-behavior: smooth;
     scrollbar-width: thin;
     scrollbar-color: var(--muted-foreground) transparent;
@@ -212,4 +212,3 @@
     @apply bg-background text-foreground;
   }
 }
-

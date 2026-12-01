@@ -33,6 +33,9 @@ export function ThemeProvider({
   useEffect(() => {
     const root = window.document.documentElement;
 
+    root.style.removeProperty("color-scheme");
+    root.style.removeProperty("background-color");
+    root.style.removeProperty("color");
     root.classList.remove("light", "dark");
 
     if (theme === "system") {
