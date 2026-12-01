@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react";
+import  { type ComponentProps, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,7 @@ import { registerSchema } from "@/schemas/auth.ts";
 import { useRegister } from "@/hooks/auth/useRegister.ts";
 import toast from "react-hot-toast";
 import { isAxiosError } from "axios";
+import { Eye, EyeOff } from "lucide-react";
 
 export function SignupForm({ className, ...props }: ComponentProps<"div">) {
   const form = useForm<RegisterFormValues>({
@@ -51,21 +52,22 @@ export function SignupForm({ className, ...props }: ComponentProps<"div">) {
   }
   
   const {errors} =form.formState;
-  
+  const [showPassword, setShowPassword] = useState(false);
+
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card className="overflow-hidden p-0">
-        <CardContent className="grid p-0 md:grid-cols-2">
+        <CardContent className="grid p-0">
           <form
-            className="p-6 md:p-8"
+            className="p-6 md:px-10 md:py-12"
             onSubmit={form.handleSubmit(onSubmit)}
             noValidate
           >
             <FieldGroup className="gap-6">
               <div className="flex flex-col gap-2 text-center">
-                <h1 className="text-2xl font-bold">Create your account</h1>
+                <h1 className="text-3xl font-bold">Create your account</h1>
                 <p className="text-sm text-muted-foreground">
-                  Enter your email below to create your account
+                  Join Socially and start sharing your moments.{" "}
                 </p>
               </div>
 
@@ -76,6 +78,7 @@ export function SignupForm({ className, ...props }: ComponentProps<"div">) {
                   type="text"
                   autoComplete="name"
                   placeholder="Enter your name"
+                  className="h-11"
                   {...form.register("name")}
                   aria-invalid={!!errors.name}
                 />
@@ -89,6 +92,7 @@ export function SignupForm({ className, ...props }: ComponentProps<"div">) {
                   type="email"
                   autoComplete="email"
                   placeholder="m@example.com"
+                  className="h-11"
                   {...form.register("email")}
                   aria-invalid={!!errors.email}
                 />
@@ -97,27 +101,45 @@ export function SignupForm({ className, ...props }: ComponentProps<"div">) {
 
               <Field data-invalid={!!errors.password}>
                 <FieldLabel htmlFor="password">Password</FieldLabel>
-                <Input
-                  id="password"
-                  type="password"
-                  autoComplete="new-password"
-                  {...form.register("password")}
-                  aria-invalid={!!errors.password}
-                />
+                <div className="relative">
+                  <Input
+                    id="password"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete="current-password"
+                    aria-invalid={!!errors.password}
+                    className="h-11 pr-10"
+                    {...form.register("password")}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute inset-y-0 right-3 flex cursor-pointer items-center text-muted-foreground hover:text-foreground"
+                    aria-label={
+                      showPassword ? "Hide password" : "Show password"
+                    }
+                  >
+                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
                 <FieldError errors={[errors.password]} />
               </Field>
 
-              <Button type="submit"  loading={isPending} className="w-full cursor-pointer">
+              <Button
+                type="submit"
+
+                loading={isPending}
+                className="h-11 w-full cursor-pointer"
+              >
                 Create Account
               </Button>
 
               <FieldDescription className="text-center">
-                Already have an account?{" "}
+                Already on Socially?{" "}
                 <Link
                   to="/login"
                   className="underline underline-offset-4 hover:text-foreground"
                 >
-                  Sign in
+                  Log in
                 </Link>
               </FieldDescription>
             </FieldGroup>
@@ -126,13 +148,6 @@ export function SignupForm({ className, ...props }: ComponentProps<"div">) {
           <div className="hidden bg-muted md:block" aria-hidden="true" />
         </CardContent>
       </Card>
-
-      <p className="px-4 text-center text-xs leading-relaxed text-muted-foreground">
-        By clicking continue, you agree to our{" "}
-        <span className="underline underline-offset-4">Terms of Service</span>{" "}
-        and <span className="underline underline-offset-4">Privacy Policy</span>
-        .
-      </p>
     </div>
   );
 }
