@@ -1,13 +1,8 @@
+import { Navigate, Outlet } from "react-router";
 import { useSession } from "@/hooks/auth/useSession.ts";
 
-import { Navigate, Outlet } from "react-router";
-
 const ProtectedRoute = () => {
-  const { data: session, isPending, isError } = useSession();
-
-  if (isPending) return null
-
-  if (isError) return <p>Unable to check session</p>;
+  const { data: session } = useSession();
 
   if (!session?.data?.user) return <Navigate to="/login" replace />;
 
