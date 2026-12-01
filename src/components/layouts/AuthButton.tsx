@@ -21,7 +21,8 @@ export default function AuthButton({
       onClick={onClick}
       loading={loading}
     >
-      <LogOut size={18} />
+      {!loading && <LogOut size={18} />}
+
       <span className="pl-2 lg:hidden">Logout</span>
     </Button>
   ) : (
