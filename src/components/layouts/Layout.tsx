@@ -6,9 +6,10 @@ import RecommendedUserCard from "@/components/cards/recommendedCard/RecommendedU
 import { cn } from "cn";
 import { BackToTop } from "@/components/ui/back-to-top.tsx";
 import { useSession } from "@/hooks/auth/useSession.ts";
+import SideProfileCardSkeleton from "@/components/skeletons/SideProfileCardSkeleton.tsx";
 
 const Layout = () => {
-  const { data: session } = useSession();
+  const { data: session, isPending } = useSession();
   const isAuthenticated = !!session?.data?.user;
 
   const currentUser = {
@@ -30,11 +31,13 @@ const Layout = () => {
       <div className="mx-auto grid max-w-[1256px] grid-cols-1 gap-3 px-4 py-4 md:grid-cols-[1fr] lg:grid-cols-[220px_minmax(0,1fr)] xl:grid-cols-[294px_550px_356px]">
         <aside className="hidden lg:block">
           <div className="sticky top-20">
-            {isAuthenticated ? (
+            {isPending ? (
+              <SideProfileCardSkeleton />
+            ) : isAuthenticated ? (
               <SideProfileCard user={currentUser} />
             ) : (
               <SideSignInCard />
-            )}
+            )}{" "}
           </div>
         </aside>
 
