@@ -66,6 +66,7 @@ export default function OwnProfile() {
         <p role="alert">Could not refresh your profile. Showing saved data.</p>
       )}
       <UserProfileCard
+        userId={user.id}
         displayName={user.name}
         username={getUsername(user.email)}
         avatarUrl={user.image}

@@ -126,11 +126,29 @@ interface Shock {
   start: number;
 }
 
-const toRgb = (color: string): [number, number, number] => {
-  const match = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(color).trim());
-  if (!match) return [1, 1, 1];
-  const hex = match[1].length === 3 ? match[1].replace(/./g, digit => digit + digit) : match[1];
-  return [0, 2, 4].map(index => parseInt(hex.slice(index, index + 2), 16) / 255) as [number, number, number];
+const toRgb = (
+  color: string,
+  element: HTMLElement,
+): [number, number, number] => {
+  const resolvedColor = color.startsWith("var(")
+    ? getComputedStyle(element)
+        .getPropertyValue(color.slice(4, -1).trim())
+        .trim()
+    : color;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = 1;
+  canvas.height = 1;
+
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return [1, 1, 1];
+
+  ctx.fillStyle = resolvedColor;
+  ctx.fillRect(0, 0, 1, 1);
+
+  const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+
+  return [r / 255, g / 255, b / 255];
 };
 
 const smootherstep = (t: number) => {
@@ -491,8 +509,8 @@ const DotGrid = ({
         instances[target + 4] = glowing;
         instances[target + 5] = scale;
       }
-      const base = toRgb(s.baseColor);
-      const accent = toRgb(s.activeColor);
+      const base = toRgb(s.baseColor, canvas);
+      const accent = toRgb(s.activeColor, canvas);
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);

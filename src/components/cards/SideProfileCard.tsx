@@ -27,8 +27,8 @@ const SideProfileCard = ({ user, isLoading = false }: SideProfileCardProps) => {
         name={user.name}
         username={user.username}
         src={user.image}
-        size="lg"
-        className="mx-auto size-16 text-2xl"
+        size="xl"
+        className="mx-auto size-16"
       />
 
       <div className="mt-3 flex flex-col items-center gap-1 text-center">
