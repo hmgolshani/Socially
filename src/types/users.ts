@@ -43,6 +43,26 @@ export interface UsersApiResponse<TData> {
   success: boolean;
   data: TData;
 }
+export interface FollowUser {
+  id: string;
+  name: string;
+  email: string;
+  image: string | null;
+}
+
+export interface Follower {
+  createdAt: string;
+  follower: FollowUser;
+}
+
+export interface Following {
+  createdAt: string;
+  following: FollowUser;
+}
+
+export type GetFollowersResponse = UsersApiResponse<Follower[]>;
+
+export type GetFollowingsResponse = UsersApiResponse<Following[]>;
 
 export type GetRecommendedUsersResponse = UsersApiResponse<UserDetails[]>;
 export type GetUserPostsResponse<TPost = unknown> = UsersApiResponse<TPost[]>;

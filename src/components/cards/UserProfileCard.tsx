@@ -1,8 +1,13 @@
 import { CalendarDays, SquarePen } from "lucide-react";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import UserAvatar from "@/components/ui/UserAvatar.tsx";
+import FollowListModal from "@/components/modals/FollowListModal";
+import {
+  useFollowList,
+  type FollowListType,
+} from "@/hooks/users/useFollowList";
 
 type ProfileActionLabel = "Edit Profile" | "Follow" | "Unfollow";
 
@@ -16,10 +21,12 @@ export type UserProfileCardProps = {
   joinedDate: string;
   buttonText: ProfileActionLabel;
   onAction?: () => void;
+  userId: string;
   action?: ReactNode;
 };
 
 export default function UserProfileCard({
+  userId,
   displayName,
   username,
   avatarUrl,
@@ -32,6 +39,21 @@ export default function UserProfileCard({
   action,
 }: UserProfileCardProps) {
   const isEditAction = buttonText === "Edit Profile";
+
+  const [followListType, setFollowListType] =
+    useState<FollowListType>("followers");
+
+  const [isFollowListOpen, setIsFollowListOpen] = useState(false);
+  const followListQuery = useFollowList(
+    userId,
+    followListType,
+    isFollowListOpen,
+  );
+
+  const openFollowList = (type: FollowListType) => {
+    setFollowListType(type);
+    setIsFollowListOpen(true);
+  };
 
   return (
     <article className="w-full rounded-xl border border-layout-border bg-layout-card p-6 shadow-sm">
@@ -47,6 +69,7 @@ export default function UserProfileCard({
         <h1 className="mt-4 text-xl font-semibold text-content-primary">
           {displayName}
         </h1>
+
         {username && (
           <p className="mt-1 text-sm text-content-secondary">
             @{username.replace(/^@/, "")}
@@ -55,18 +78,32 @@ export default function UserProfileCard({
       </div>
 
       <div className="mt-6 grid grid-cols-3 text-center">
-        <div>
-          <p className="text-base font-semibold text-content-primary">
+        <button
+          type="button"
+          onClick={() => openFollowList("following")}
+          className="cursor-pointer hover:opacity-70"
+        >
+          <span className="block text-base font-semibold text-content-primary">
             {followingCount}
-          </p>
-          <p className="text-xs text-content-secondary">Following</p>
-        </div>
-        <div>
-          <p className="text-base font-semibold text-content-primary">
+          </span>
+          <span className="block text-xs text-content-secondary">
+            Following
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => openFollowList("followers")}
+          className="cursor-pointer hover:opacity-70"
+        >
+          <span className="block text-base font-semibold text-content-primary">
             {followersCount}
-          </p>
-          <p className="text-xs text-content-secondary">Followers</p>
-        </div>
+          </span>
+          <span className="block text-xs text-content-secondary">
+            Followers
+          </span>
+        </button>
+
         <div>
           <p className="text-base font-semibold text-content-primary">
             {postsCount ?? "—"}
@@ -93,6 +130,18 @@ export default function UserProfileCard({
         <CalendarDays aria-hidden="true" className="size-4" />
         <span>Joined {joinedDate}</span>
       </p>
+
+      <FollowListModal
+        open={isFollowListOpen}
+        onOpenChange={setIsFollowListOpen}
+        type={followListType}
+        users={followListQuery.data ?? []}
+        isPending={followListQuery.isPending}
+        isError={followListQuery.isError}
+        isFetching={followListQuery.isFetching}
+        isPaused={followListQuery.isPaused}
+        onRetry={() => void followListQuery.refetch()}
+      />
     </article>
   );
 }

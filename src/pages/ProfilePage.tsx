@@ -67,6 +67,7 @@ function PublicProfile({ username }: { username: string }) {
         </div>
       )}
       <UserProfileCard
+        userId={user.id}
         displayName={user.name}
         username={username}
         avatarUrl={user.image}
