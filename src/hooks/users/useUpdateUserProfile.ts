@@ -14,17 +14,7 @@ export const useUpdateUserProfile = (id: string) => {
       return updateUserProfile(id, values);
     },
     onSuccess: async () => {
-      await Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: ["users", "detail", id],
-        }),
-        queryClient.invalidateQueries({
-          queryKey: ["users", "profile"],
-        }),
-        queryClient.invalidateQueries({
-          queryKey: ["session"],
-        }),
-      ]);
+      await queryClient.invalidateQueries();
     },
   });
 };

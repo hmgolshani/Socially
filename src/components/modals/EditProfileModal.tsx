@@ -16,6 +16,7 @@ import { Field, FieldLabel, FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import ProfileAvatarUpload from "@/components/shared/ProfileAvatarUpload.tsx";
+import { useUploadImage } from "@/hooks/upload/useUploadImage.ts";
 
 export type EditProfileValues = UpdateUserProfileInput;
 type EditProfileModalProps = {
@@ -44,6 +45,7 @@ function EditProfileForm({
 }: EditProfileFormProps) {
   const id = useId();
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const uploadImage =useUploadImage();
   const form = useForm<EditProfileValues>({
     resolver: zodResolver(updateUserProfileSchema),
     defaultValues: {
@@ -60,7 +62,17 @@ function EditProfileForm({
     form.clearErrors("root");
 
     try {
-      await onSave(values);
+      if (selectedFile) {
+        const imageId = await uploadImage.mutateAsync(selectedFile);
+
+        await onSave({
+          ...values,
+          image: imageId,
+        });
+      } else {
+        await onSave(values);
+      }
+
       onClose();
     } catch {
       form.setError("root.server", {
