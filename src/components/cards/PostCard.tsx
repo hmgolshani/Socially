@@ -1,8 +1,11 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import {
+  CheckIcon,
   HeartIcon,
+  ImageIcon,
   MessageCircleIcon,
+  PencilIcon,
   SendIcon,
   Trash2Icon,
 } from "lucide-react";
@@ -12,18 +15,29 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner.tsx";
 import { Textarea } from "@/components/ui/textarea";
+import CharacterCount from "@/components/CharacterCount.tsx";
 import ImagePreviewModal from "@/components/modals/ImagePreviewModal.tsx";
 import DeletePostModal from "@/components/modals/DeletePostModal.tsx";
 import { useSession } from "@/hooks/auth/useSession.ts";
 import { useCreateComment } from "@/hooks/post/useCreateComment.ts";
+import { useDeleteComment } from "@/hooks/post/useDeleteComment.ts";
 import { useDeletePost } from "@/hooks/post/useDeletePost.ts";
 import { useToggleLike } from "@/hooks/post/useToggleLike.ts";
-import { MIN_CONTENT_LENGTH } from "@/lib/constants.ts";
+import { useUpdateComment } from "@/hooks/post/useUpdateComment.ts";
+import { useUpdatePost } from "@/hooks/post/useUpdatePost.ts";
+import { useUploadImage } from "@/hooks/upload/useUploadImage.ts";
+import {
+  MAX_COMMENT_LENGTH,
+  MAX_IMAGE_SIZE_MB,
+  MAX_POST_LENGTH,
+  MIN_CONTENT_LENGTH,
+} from "@/lib/constants.ts";
 import { formatTimeAgo } from "@/lib/date.ts";
 import { getErrorMessage } from "@/lib/error.ts";
 import { getImageUrl } from "@/lib/image.ts";
 import { getUsername } from "@/lib/user.ts";
 import { cn } from "@/lib/utils.ts";
+import type { AuthUser } from "@/types/auth.ts";
 import type { Comment, Post, PostAuthor } from "@/types/post.ts";
 
 type PostCardProps = {
@@ -72,27 +86,201 @@ const AuthorInfo = ({
   );
 };
 
-const CommentItem = ({ comment }: { comment: Comment }) => {
+const actionClassName =
+  "min-w-14 justify-start gap-2 px-2 tabular-nums transition-none active:not-aria-[haspopup]:translate-y-0";
+
+const iconButtonClassName =
+  "shrink-0 text-content-secondary transition-none active:not-aria-[haspopup]:translate-y-0";
+
+const deleteButtonClassName =
+  "hover:bg-destructive/10 hover:text-destructive dark:hover:bg-destructive/20";
+
+type OwnerActionsProps = {
+  label: string;
+  onEdit: () => void;
+  onDelete: () => void;
+};
+
+const OwnerActions = ({ label, onEdit, onDelete }: OwnerActionsProps) => {
   return (
-    <div className="flex gap-3 sm:gap-4">
-      <AuthorAvatar user={comment.author} />
-      <div className="min-w-0 flex-1">
-        <AuthorInfo user={comment.author} createdAt={comment.createdAt} />
-        <p className="mt-1 text-sm break-words whitespace-pre-wrap text-content-primary">
-          {comment.content}
-        </p>
+    <div className="flex shrink-0 gap-1">
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        aria-label={`Edit ${label}`}
+        onClick={onEdit}
+        className={cn(iconButtonClassName, "hover:text-content-primary")}
+      >
+        <PencilIcon />
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        aria-label={`Delete ${label}`}
+        onClick={onDelete}
+        className={cn(iconButtonClassName, deleteButtonClassName)}
+      >
+        <Trash2Icon />
+      </Button>
+    </div>
+  );
+};
+
+type EditContentFormProps = {
+  initialValue: string;
+  max: number;
+  isPending: boolean;
+  onCancel: () => void;
+  onSave: (content: string) => void;
+  children?: React.ReactNode;
+};
+
+const EditContentForm = ({
+  initialValue,
+  max,
+  isPending,
+  onCancel,
+  onSave,
+  children,
+}: EditContentFormProps) => {
+  const [value, setValue] = useState(initialValue);
+
+  const length = value.trim().length;
+  const isInvalid = length < MIN_CONTENT_LENGTH || length > max;
+
+  return (
+    <div className="mt-2 flex flex-col gap-3">
+      <Textarea
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        aria-label="Edit text"
+        autoFocus
+        disabled={isPending}
+        className="min-h-20 resize-none rounded-sm border-layout-border bg-transparent text-content-primary placeholder:text-content-secondary dark:bg-transparent"
+      />
+
+      {children}
+
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <CharacterCount length={length} max={max} className="mr-auto" />
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            size="lg"
+            disabled={isPending}
+            onClick={onCancel}
+            className="px-3 transition-none active:not-aria-[haspopup]:translate-y-0"
+          >
+            Cancel
+          </Button>
+          <Button
+            size="lg"
+            disabled={isInvalid || isPending}
+            onClick={() => onSave(value.trim())}
+            className="px-3 transition-none hover:bg-button-primary-hover active:not-aria-[haspopup]:translate-y-0"
+          >
+            {isPending ? <Spinner /> : <CheckIcon />}
+            Save
+          </Button>
+        </div>
       </div>
     </div>
   );
 };
 
-const actionClassName =
-  "min-w-14 justify-start gap-2 px-2 tabular-nums transition-none active:not-aria-[haspopup]:translate-y-0";
+type CommentItemProps = {
+  comment: Comment;
+  postId: string;
+  currentUser?: AuthUser;
+};
+
+const CommentItem = ({ comment, postId, currentUser }: CommentItemProps) => {
+  const [isEditing, setIsEditing] = useState(false);
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+
+  const updateComment = useUpdateComment();
+  const deleteComment = useDeleteComment();
+
+  const isOwner = currentUser?.email === comment.author.email;
+
+  const handleSave = (content: string) => {
+    updateComment.mutate(
+      { postId, commentId: comment.id, content },
+      {
+        onSuccess: () => {
+          setIsEditing(false);
+          toast.success("Comment updated");
+        },
+        onError: (error) => {
+          toast.error(getErrorMessage(error, "Couldn't update the comment."));
+        },
+      },
+    );
+  };
+
+  const handleDelete = () => {
+    setIsDeleteOpen(false);
+    deleteComment.mutate(
+      { postId, commentId: comment.id },
+      {
+        onSuccess: () => toast.success("Comment deleted"),
+        onError: (error) => {
+          toast.error(getErrorMessage(error, "Couldn't delete the comment."));
+        },
+      },
+    );
+  };
+
+  return (
+    <div className="flex gap-3 sm:gap-4">
+      <AuthorAvatar user={comment.author} />
+      <div className="min-w-0 flex-1">
+        <div className="flex items-start justify-between gap-2">
+          <AuthorInfo user={comment.author} createdAt={comment.createdAt} />
+          {isOwner && !isEditing && (
+            <OwnerActions
+              label="comment"
+              onEdit={() => setIsEditing(true)}
+              onDelete={() => setIsDeleteOpen(true)}
+            />
+          )}
+        </div>
+
+        {isEditing ? (
+          <EditContentForm
+            initialValue={comment.content}
+            max={MAX_COMMENT_LENGTH}
+            isPending={updateComment.isPending}
+            onCancel={() => setIsEditing(false)}
+            onSave={handleSave}
+          />
+        ) : (
+          <p className="mt-1 text-sm break-words whitespace-pre-wrap text-content-primary">
+            {comment.content}
+          </p>
+        )}
+      </div>
+
+      {isOwner && (
+        <DeletePostModal
+          open={isDeleteOpen}
+          onOpenChange={setIsDeleteOpen}
+          onConfirm={handleDelete}
+          title="Delete this comment?"
+        />
+      )}
+    </div>
+  );
+};
 
 const PostCard = ({ post }: PostCardProps) => {
   const [showComments, setShowComments] = useState(false);
   const [comment, setComment] = useState("");
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [newImage, setNewImage] = useState<File>();
+  const [newImagePreview, setNewImagePreview] = useState<string>();
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const navigate = useNavigate();
   const { data: session } = useSession();
@@ -101,12 +289,16 @@ const PostCard = ({ post }: PostCardProps) => {
   const toggleLike = useToggleLike();
   const deletePost = useDeletePost();
   const createComment = useCreateComment();
+  const updatePost = useUpdatePost();
+  const uploadImage = useUploadImage();
+  const isSaving = updatePost.isPending || uploadImage.isPending;
 
   const isOwner = currentUser?.id === post.authorId;
   const isLiked =
     !!currentUser && post.likes.some((like) => like.userId === currentUser.id);
   const commentLength = comment.trim().length;
-  const isCommentTooShort = commentLength < MIN_CONTENT_LENGTH;
+  const isCommentInvalid =
+    commentLength < MIN_CONTENT_LENGTH || commentLength > MAX_COMMENT_LENGTH;
 
   const handleLike = () => {
     if (!currentUser) {
@@ -141,6 +333,51 @@ const PostCard = ({ post }: PostCardProps) => {
     setShowComments(false);
   };
 
+  const clearNewImage = () => {
+    if (newImagePreview) URL.revokeObjectURL(newImagePreview);
+    setNewImage(undefined);
+    setNewImagePreview(undefined);
+  };
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please choose an image file.");
+      return;
+    }
+
+    if (file.size > MAX_IMAGE_SIZE_MB * 1024 * 1024) {
+      toast.error(`Image must be smaller than ${MAX_IMAGE_SIZE_MB} MB.`);
+      return;
+    }
+
+    if (newImagePreview) URL.revokeObjectURL(newImagePreview);
+    setNewImage(file);
+    setNewImagePreview(URL.createObjectURL(file));
+  };
+
+  const handleCancelEdit = () => {
+    clearNewImage();
+    setIsEditing(false);
+  };
+
+  const handleSave = async (content: string) => {
+    try {
+      const image = newImage
+        ? await uploadImage.mutateAsync(newImage)
+        : undefined;
+      await updatePost.mutateAsync({ postId: post.id, content, image });
+      clearNewImage();
+      setIsEditing(false);
+      toast.success("Post updated");
+    } catch (error) {
+      toast.error(getErrorMessage(error, "Couldn't update the post."));
+    }
+  };
+
   const handleDelete = () => {
     setIsDeleteOpen(false);
     deletePost.mutate(post.id, {
@@ -160,33 +397,68 @@ const PostCard = ({ post }: PostCardProps) => {
           <div className="flex items-start justify-between gap-2">
             <AuthorInfo user={post.author} createdAt={post.createdAt} />
 
-            {isOwner && (
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                aria-label="Delete post"
-                onClick={() => setIsDeleteOpen(true)}
-                className="shrink-0 text-content-secondary transition-none hover:bg-destructive/10 hover:text-destructive active:not-aria-[haspopup]:translate-y-0 dark:hover:bg-destructive/20"
-              >
-                <Trash2Icon />
-              </Button>
+            {isOwner && !isEditing && (
+              <OwnerActions
+                label="post"
+                onEdit={() => setIsEditing(true)}
+                onDelete={() => setIsDeleteOpen(true)}
+              />
             )}
           </div>
 
-          {post.content && (
-            <p className="mt-1 text-sm break-words whitespace-pre-wrap text-content-primary">
-              {post.content}
-            </p>
-          )}
+          {isEditing ? (
+            <EditContentForm
+              initialValue={post.content}
+              max={MAX_POST_LENGTH}
+              isPending={isSaving}
+              onCancel={handleCancelEdit}
+              onSave={handleSave}
+            >
+              <div className="flex items-end gap-2">
+                {(newImagePreview || post.image) && (
+                  <img
+                    src={newImagePreview ?? getImageUrl(post.image)}
+                    alt="Post image"
+                    className="max-h-40 rounded-xl border border-layout-border object-cover"
+                  />
+                )}
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImageChange}
+                  className="hidden"
+                />
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={post.image ? "Change image" : "Add image"}
+                  disabled={isSaving}
+                  onClick={() => fileInputRef.current?.click()}
+                  className="text-content-secondary hover:text-content-primary"
+                >
+                  <ImageIcon />
+                </Button>
+              </div>
+            </EditContentForm>
+          ) : (
+            <>
+              {post.content && (
+                <p className="mt-1 text-sm break-words whitespace-pre-wrap text-content-primary">
+                  {post.content}
+                </p>
+              )}
 
-          {post.image && (
-            <div className="mt-3 w-full sm:w-fit">
-              <ImagePreviewModal
-                src={getImageUrl(post.image)}
-                alt={`Image posted by ${post.author.name}`}
-                className="aspect-square w-full rounded-xl border border-layout-border object-cover sm:size-80"
-              />
-            </div>
+              {post.image && (
+                <div className="mt-3 w-full sm:w-fit">
+                  <ImagePreviewModal
+                    src={getImageUrl(post.image)}
+                    alt={`Image posted by ${post.author.name}`}
+                    className="aspect-square w-full rounded-xl border border-layout-border object-cover sm:size-80"
+                  />
+                </div>
+              )}
+            </>
           )}
         </div>
       </div>
@@ -233,7 +505,12 @@ const PostCard = ({ post }: PostCardProps) => {
 
           <div className="flex flex-col gap-4">
             {post.comments.map((item) => (
-              <CommentItem key={item.id} comment={item} />
+              <CommentItem
+                key={item.id}
+                comment={item}
+                postId={post.id}
+                currentUser={currentUser}
+              />
             ))}
 
             {currentUser ? (
@@ -251,18 +528,11 @@ const PostCard = ({ post }: PostCardProps) => {
                 </div>
 
                 <div className="flex flex-wrap items-center justify-end gap-2">
-                  <span
-                    className={cn(
-                      "mr-auto text-xs whitespace-nowrap text-content-secondary tabular-nums",
-                      commentLength > 0 &&
-                        isCommentTooShort &&
-                        "text-content-red",
-                    )}
-                  >
-                    {commentLength > 0 && isCommentTooShort
-                      ? `${commentLength} characters · min ${MIN_CONTENT_LENGTH}`
-                      : `${commentLength} characters`}
-                  </span>
+                  <CharacterCount
+                    length={commentLength}
+                    max={MAX_COMMENT_LENGTH}
+                    className="mr-auto"
+                  />
                   <div className="flex gap-2">
                     <Button
                       variant="outline"
@@ -274,7 +544,7 @@ const PostCard = ({ post }: PostCardProps) => {
                     </Button>
                     <Button
                       size="lg"
-                      disabled={isCommentTooShort || createComment.isPending}
+                      disabled={isCommentInvalid || createComment.isPending}
                       onClick={handleComment}
                       className="px-3 transition-none hover:bg-button-primary-hover active:not-aria-[haspopup]:translate-y-0"
                     >

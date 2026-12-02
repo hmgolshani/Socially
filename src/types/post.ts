@@ -43,6 +43,23 @@ export type CreateCommentValues = {
   content: string;
 };
 
+export type UpdatePostValues = {
+  postId: string;
+  content?: string;
+  image?: string;
+};
+
+export type UpdateCommentValues = {
+  postId: string;
+  commentId: string;
+  content: string;
+};
+
+export type DeleteCommentValues = {
+  postId: string;
+  commentId: string;
+};
+
 export type ToggleLikeValues = {
   postId: string;
   userId: string;
