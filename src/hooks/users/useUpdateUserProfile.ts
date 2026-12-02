@@ -19,6 +19,9 @@ export const useUpdateUserProfile = (id: string) => {
           queryKey: ["users", "detail", id],
         }),
         queryClient.invalidateQueries({
+          queryKey: ["users", "profile"],
+        }),
+        queryClient.invalidateQueries({
           queryKey: ["session"],
         }),
       ]);
