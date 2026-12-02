@@ -14,7 +14,7 @@ export const navItems = [
     requiresAuth: true,
   },
   {
-    to: "/profile/test",
+    to: "/profile",
     label: "Profile",
     icon: UserRound,
     requiresAuth: true,

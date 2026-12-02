@@ -3,6 +3,7 @@ import { FileText, Heart, House, Plus } from "lucide-react";
 import { Link, useParams } from "react-router";
 
 import PostCard from "@/components/cards/PostCard.tsx";
+import OwnProfile from "@/components/cards/OwnProfile";
 import UserProfileCard from "@/components/cards/UserProfileCard";
 import UserProfileTabs from "@/components/cards/UserProfileTabs";
 import EditProfileModal from "@/components/modals/EditProfileModal";
@@ -117,6 +118,8 @@ const ProfilePage = () => {
     (post) =>
       post.author.username.toLowerCase() === profileUsername.toLowerCase(),
   );
+
+  if (!routeUsername) return <OwnProfile />;
 
   if (isLoading) return <UserProfileSkeleton />;
 

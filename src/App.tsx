@@ -29,11 +29,12 @@ const App = () => {
       <Route element={<Layout />}>
         <Route index element={<HomePage />} />
         <Route path="profile/:username" element={<ProfilePage />} />
+
         <Route element={<ProtectedRoute />}>
+          <Route path="profile" element={<ProfilePage />} />
           <Route path="notifications" element={<NotificationPage />} />
         </Route>
       </Route>
-
       <Route element={<GuestRoute />}>
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />

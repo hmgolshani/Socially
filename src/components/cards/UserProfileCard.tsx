@@ -7,11 +7,11 @@ type ProfileActionLabel = "Edit Profile" | "Follow" | "Unfollow";
 
 export type UserProfileCardProps = {
   displayName: string;
-  username: string;
+  username?: string;
   avatarUrl?: string | null;
   followingCount: number;
   followersCount: number;
-  postsCount: number;
+  postsCount?: number;
   joinedDate: string;
   buttonText: ProfileActionLabel;
   onAction?: () => void;
@@ -44,9 +44,11 @@ export default function UserProfileCard({
         <h1 className="mt-4 text-xl font-semibold text-content-primary">
           {displayName}
         </h1>
-        <p className="mt-1 text-sm text-content-secondary">
-          @{username.replace(/^@/, "")}
-        </p>
+        {username && (
+          <p className="mt-1 text-sm text-content-secondary">
+            @{username.replace(/^@/, "")}
+          </p>
+        )}
       </div>
 
       <div className="mt-6 grid grid-cols-3 text-center">
@@ -64,7 +66,7 @@ export default function UserProfileCard({
         </div>
         <div>
           <p className="text-base font-semibold text-content-primary">
-            {postsCount}
+            {postsCount ?? "—"}
           </p>
           <p className="text-xs text-content-secondary">Posts</p>
         </div>

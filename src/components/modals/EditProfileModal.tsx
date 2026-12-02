@@ -21,12 +21,12 @@ type EditProfileModalProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   initialValues?: Partial<EditProfileValues>;
-  onSave: (values: EditProfileValues) => void;
+  onSave: (values: EditProfileValues) => void | Promise<void>;
 };
 
 type EditProfileFormProps = {
   initialValues?: Partial<EditProfileValues>;
-  onSave: (values: EditProfileValues) => void;
+  onSave: (values: EditProfileValues) => void | Promise<void>;
   onClose: () => void;
 };
 
@@ -47,11 +47,20 @@ function EditProfileForm({
     },
   });
 
-  const { errors } = form.formState;
+  const { errors, isSubmitting } = form.formState;
 
-  const handleSubmit = form.handleSubmit((values) => {
-    onSave(values);
-    onClose();
+  const handleSubmit = form.handleSubmit(async (values) => {
+    form.clearErrors("root");
+
+    try {
+      await onSave(values);
+      onClose();
+    } catch {
+      form.setError("root.server", {
+        type: "server",
+        message: "Failed to save profile. Please try again.",
+      });
+    }
   });
 
   return (
@@ -122,10 +131,14 @@ function EditProfileForm({
           />
           <FieldError errors={[errors.website]} />
         </Field>
-
+        <FieldError errors={[errors.root?.server]} />
         <div className="flex justify-end pt-1">
-          <Button className="h-9 min-w-[142px] rounded-md" type="submit">
-            Save Changes
+          <Button
+            className="h-9 min-w-[142px] rounded-md"
+            type="submit"
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? "Saving..." : "Save Changes"}
           </Button>
         </div>
       </form>
