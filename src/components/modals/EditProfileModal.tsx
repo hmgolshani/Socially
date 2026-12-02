@@ -1,5 +1,8 @@
-import { useId, useState } from "react";
-import type { FormEvent } from "react";
+import { useId } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { updateUserProfileSchema } from "@/schemas/users.ts";
+import type { UpdateUserProfileInput } from "@/types/users.ts";
 import { X } from "lucide-react";
 
 import {
@@ -9,17 +12,11 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Field, FieldLabel } from "@/components/ui/field";
+import { Field, FieldLabel, FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
-export type EditProfileValues = {
-  name: string;
-  bio: string;
-  location: string;
-  website: string;
-};
-
+export type EditProfileValues = UpdateUserProfileInput;
 type EditProfileModalProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -39,26 +36,23 @@ function EditProfileForm({
   onClose,
 }: EditProfileFormProps) {
   const id = useId();
-  const [values, setValues] = useState<EditProfileValues>(() => ({
-    name: initialValues?.name ?? "",
-    bio: initialValues?.bio ?? "",
-    location: initialValues?.location ?? "",
-    website: initialValues?.website ?? "",
-  }));
 
-  const updateValue = (field: keyof EditProfileValues, value: string) => {
-    setValues((current) => ({ ...current, [field]: value }));
-  };
+  const form = useForm<EditProfileValues>({
+    resolver: zodResolver(updateUserProfileSchema),
+    defaultValues: {
+      name: initialValues?.name ?? "",
+      bio: initialValues?.bio ?? "",
+      location: initialValues?.location ?? "",
+      website: initialValues?.website ?? "",
+    },
+  });
 
-  const isNameValid = values.name.trim().length > 0;
+  const { errors } = form.formState;
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!isNameValid) return;
-
-    onSave({ ...values, name: values.name.trim() });
+  const handleSubmit = form.handleSubmit((values) => {
+    onSave(values);
     onClose();
-  };
+  });
 
   return (
     <>
@@ -76,43 +70,46 @@ function EditProfileForm({
         </DialogClose>
       </div>
 
-      <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
-        <Field className="gap-2">
+      <form className="flex flex-col gap-4" onSubmit={handleSubmit} noValidate>
+        <Field className="gap-2" data-invalid={!!errors.name}>
           <FieldLabel htmlFor={`${id}-name`}>Name</FieldLabel>
           <Input
             autoComplete="name"
             className="h-9 rounded-md"
             id={`${id}-name`}
             required
-            value={values.name}
-            onChange={(event) => updateValue("name", event.target.value)}
+            {...form.register("name")}
+            aria-invalid={!!errors.name}
           />
+          <FieldError errors={[errors.name]} />
         </Field>
 
-        <Field className="gap-2">
+        <Field className="gap-2" data-invalid={!!errors.bio}>
           <FieldLabel htmlFor={`${id}-bio`}>Bio</FieldLabel>
           <Textarea
             className="h-[116px] min-h-[116px] resize-none rounded-md"
             id={`${id}-bio`}
             placeholder="Enter your Bio"
-            value={values.bio}
-            onChange={(event) => updateValue("bio", event.target.value)}
+            {...form.register("bio")}
+            aria-invalid={!!errors.bio}
           />
+          <FieldError errors={[errors.bio]} />
         </Field>
 
-        <Field className="gap-2">
+        <Field className="gap-2" data-invalid={!!errors.location}>
           <FieldLabel htmlFor={`${id}-location`}>Location</FieldLabel>
           <Input
             autoComplete="address-level2"
             className="h-9 rounded-md"
             id={`${id}-location`}
             placeholder="Where you are at"
-            value={values.location}
-            onChange={(event) => updateValue("location", event.target.value)}
+            {...form.register("location")}
+            aria-invalid={!!errors.location}
           />
+          <FieldError errors={[errors.location]} />
         </Field>
 
-        <Field className="gap-2">
+        <Field className="gap-2" data-invalid={!!errors.website}>
           <FieldLabel htmlFor={`${id}-website`}>Website</FieldLabel>
           <Input
             autoComplete="url"
@@ -120,17 +117,14 @@ function EditProfileForm({
             id={`${id}-website`}
             placeholder="Your personal website"
             type="url"
-            value={values.website}
-            onChange={(event) => updateValue("website", event.target.value)}
+            {...form.register("website")}
+            aria-invalid={!!errors.website}
           />
+          <FieldError errors={[errors.website]} />
         </Field>
 
         <div className="flex justify-end pt-1">
-          <Button
-            className="h-9 min-w-[142px] rounded-md"
-            type="submit"
-            disabled={!isNameValid}
-          >
+          <Button className="h-9 min-w-[142px] rounded-md" type="submit">
             Save Changes
           </Button>
         </div>
