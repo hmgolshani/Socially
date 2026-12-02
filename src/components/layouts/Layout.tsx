@@ -9,12 +9,13 @@ import { useSession } from "@/hooks/auth/useSession.ts";
 import SideProfileCardSkeleton from "@/components/skeletons/SideProfileCardSkeleton.tsx";
 import { useUser } from "@/hooks/users/useUser.ts";
 import { getUsername } from "@/lib/user.ts";
+
 const Layout = () => {
   const { data: session, isPending } = useSession();
-  const isAuthenticated = !!session?.data?.user;
-  const userId = session?.data?.user.id;
-  const userQuery = useUser(userId);
-  const currentUser = userQuery.data?.data;
+  const sessionUser = session?.data?.user;
+  const userQuery = useUser(sessionUser?.id);
+  const profileUser = userQuery.data?.data;
+  const isAuthenticated = !!sessionUser;
 
   const { pathname } = useLocation();
   const isNotificationsPage = pathname === "/notifications";
@@ -29,30 +30,22 @@ const Layout = () => {
           <div className="sticky top-20">
             {isPending ? (
               <SideProfileCardSkeleton />
-            ) : !isAuthenticated ? (
-              <SideSignInCard />
-            ) : currentUser ? (
+            ) : sessionUser ? (
               <SideProfileCard
-                key={currentUser.id}
+                isLoading={userQuery.isPending && !profileUser}
                 user={{
-                  id: currentUser.id,
-                  name: currentUser.name,
-                  username: getUsername(currentUser.email),
-                  image: currentUser.image,
-                  followers: currentUser._count.followers,
-                  following: currentUser._count.followings,
-                  location: currentUser.location,
-                  website: currentUser.website,
+                  id: sessionUser.id,
+                  name: profileUser?.name ?? sessionUser.name,
+                  username: getUsername(profileUser?.email ?? sessionUser.email),
+                  image: profileUser?.image ?? sessionUser.image,
+                  followers: profileUser?._count.followers,
+                  following: profileUser?._count.followings,
+                  location: profileUser?.location,
+                  website: profileUser?.website,
                 }}
               />
-            ) : userQuery.isPaused ? (
-              <p className="text-sm text-content-secondary">You are offline.</p>
-            ) : userQuery.isPending ? (
-              <SideProfileCardSkeleton />
             ) : (
-              <p className="text-sm text-content-secondary">
-                Could not load profile.
-              </p>
+              <SideSignInCard />
             )}{" "}
           </div>
         </aside>

@@ -7,23 +7,26 @@ import {
   useFollowList,
   type FollowListType,
 } from "@/hooks/users/useFollowList";
+import { getWebsiteHref } from "@/lib/user.ts";
 
 type ProfileUser = {
   id: string;
   name: string;
   username: string;
   image?: string | null;
-  followers: number;
-  following: number;
+  followers?: number;
+  following?: number;
   location?: string | null;
   website?: string | null;
 };
 
 type SideProfileCardProps = {
   user: ProfileUser;
+  isLoading?: boolean;
 };
 
-const SideProfileCard = ({ user }: SideProfileCardProps) => {
+const SideProfileCard = ({ user, isLoading = false }: SideProfileCardProps) => {
+  const websiteUrl = user.website ? getWebsiteHref(user.website) : undefined;
   const [open, setOpen] = useState(false);
   const [type, setType] = useState<FollowListType>("followers");
 
@@ -33,6 +36,7 @@ const SideProfileCard = ({ user }: SideProfileCardProps) => {
     setType(type);
     setOpen(true);
   };
+
   return (
     <div className="rounded-xl border border-layout-border bg-layout-card p-6">
       <UserAvatar
@@ -48,7 +52,9 @@ const SideProfileCard = ({ user }: SideProfileCardProps) => {
           {user.name}
         </p>
 
-        <p className="text-xs text-content-secondary">{user.username}</p>
+        <p className="text-xs text-content-secondary">
+          @{user.username.replace(/^@/, "")}
+        </p>
       </div>
       <Separator className="my-4 bg-layout-border" />
 
@@ -59,7 +65,7 @@ const SideProfileCard = ({ user }: SideProfileCardProps) => {
           className="flex cursor-pointer flex-col gap-1"
         >
           <span className="text-sm font-semibold text-content-primary">
-            {user.following}
+            {user.following ?? "—"}
           </span>
 
           <span className="text-xs text-content-secondary hover:underline">
@@ -73,7 +79,7 @@ const SideProfileCard = ({ user }: SideProfileCardProps) => {
           className="flex cursor-pointer flex-col gap-1"
         >
           <span className="text-sm font-semibold text-content-primary">
-            {user.followers}
+            {user.followers ?? "—"}
           </span>
 
           <span className="text-xs text-content-secondary hover:underline">
@@ -98,12 +104,29 @@ const SideProfileCard = ({ user }: SideProfileCardProps) => {
       <div className="flex flex-col gap-3">
         <div className="flex items-center gap-2 text-sm text-content-secondary">
           <MapPinIcon className="size-4 shrink-0" />
-          <span className="truncate">{user.location || "No location"}</span>
+          <span className="truncate">
+            {isLoading ? "Loading..." : user.location || "No location"}
+          </span>
         </div>
 
         <div className="flex items-center gap-2 text-sm text-content-secondary">
           <LinkIcon className="size-4 shrink-0" />
-          <span className="truncate">{user.website || "No website"}</span>
+          {user.website && !isLoading && websiteUrl ? (
+            <a
+              className="truncate underline-offset-4 hover:underline"
+              href={websiteUrl}
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              {user.website}
+            </a>
+          ) : user.website && !isLoading ? (
+            <span className="truncate">{user.website}</span>
+          ) : (
+            <span className="truncate">
+              {isLoading ? "Loading..." : "No website"}
+            </span>
+          )}
         </div>
       </div>
     </div>

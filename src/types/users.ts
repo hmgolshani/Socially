@@ -66,4 +66,8 @@ export type GetFollowingsResponse = UsersApiResponse<Following[]>;
 
 export type GetRecommendedUsersResponse = UsersApiResponse<UserDetails[]>;
 export type GetUserPostsResponse<TPost = unknown> = UsersApiResponse<TPost[]>;
+export type UserLikeRecord<TPost = unknown> = { post: TPost | null };
+export type GetUserLikesApiResponse<TPost = unknown> = UsersApiResponse<
+  Array<TPost | UserLikeRecord<TPost>>
+>;
 export type GetUserLikesResponse<TPost = unknown> = UsersApiResponse<TPost[]>;

@@ -8,4 +8,5 @@ export const updateUserProfileSchema = z.object({
     .string()
     .trim()
     .pipe(z.union([z.literal(""), z.url("Invalid website URL")])),
+  image: z.string().uuid().optional(),
 });
