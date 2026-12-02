@@ -6,18 +6,15 @@ import RecommendedUserCard from "@/components/cards/recommendedCard/RecommendedU
 import { cn } from "cn";
 import { BackToTop } from "@/components/ui/back-to-top.tsx";
 import { useSession } from "@/hooks/auth/useSession.ts";
+import { useUser } from "@/hooks/users/useUser.ts";
+import { getUsername } from "@/lib/user.ts";
 
 const Layout = () => {
   const { data: session } = useSession();
-  const isAuthenticated = !!session?.data?.user;
-
-  const currentUser = {
-    name: "Seyed Ali Mousavi",
-    username: "samb.1376",
-    followers: 0,
-    following: 0,
-  };
-  // Delete later
+  const sessionUser = session?.data?.user;
+  const userQuery = useUser(sessionUser?.id);
+  const profileUser = userQuery.data?.data;
+  const isAuthenticated = !!sessionUser;
 
   const { pathname } = useLocation();
   const isNotificationsPage = pathname === "/notifications";
@@ -30,8 +27,19 @@ const Layout = () => {
       <div className="mx-auto grid max-w-[1256px] grid-cols-1 gap-3 px-4 py-4 md:grid-cols-[1fr] lg:grid-cols-[220px_minmax(0,1fr)] xl:grid-cols-[294px_550px_356px]">
         <aside className="hidden lg:block">
           <div className="sticky top-20">
-            {isAuthenticated ? (
-              <SideProfileCard user={currentUser} />
+            {sessionUser ? (
+              <SideProfileCard
+                isLoading={userQuery.isPending && !profileUser}
+                user={{
+                  name: profileUser?.name ?? sessionUser.name,
+                  username: getUsername(profileUser?.email ?? sessionUser.email),
+                  image: profileUser?.image ?? sessionUser.image,
+                  followers: profileUser?._count.followers,
+                  following: profileUser?._count.followings,
+                  location: profileUser?.location,
+                  website: profileUser?.website,
+                }}
+              />
             ) : (
               <SideSignInCard />
             )}

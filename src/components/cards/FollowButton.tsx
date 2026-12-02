@@ -9,6 +9,7 @@ import { useToggleFollowUser } from "@/hooks/users/useToggleFollowUser";
 type FollowButtonProps = {
   userId: string;
   isFollowing: boolean;
+  onFollowChange?: (isFollowing: boolean) => void;
   isRefreshing?: boolean;
   isStatusUnavailable?: boolean;
 };
@@ -16,6 +17,7 @@ type FollowButtonProps = {
 export default function FollowButton({
   userId,
   isFollowing,
+  onFollowChange,
   isRefreshing = false,
   isStatusUnavailable = false,
 }: FollowButtonProps) {
@@ -46,6 +48,7 @@ export default function FollowButton({
     clickLocked.current = true;
     try {
       const result = await mutation.mutateAsync();
+      onFollowChange?.(!isFollowing);
       toast.success(result.message);
     } catch {
       toast.error(

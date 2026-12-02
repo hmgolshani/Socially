@@ -1,11 +1,12 @@
-import { Button } from "@/components/ui/button.tsx";
 import { useState } from "react";
 import UserAvatar from "@/components/ui/UserAvatar.tsx";
+import FollowButton from "@/components/cards/FollowButton.tsx";
 
 export type RecommendedUser = {
+  id: string;
   username: string;
   name?: string;
-  image?: string;
+  image?: string | null;
   followers: number;
 };
 
@@ -33,12 +34,13 @@ const UserCard = ({ user }: UserCardProps) => {
           </span>
         </div>
       </div>
-      <Button
-        variant="secondary"
-        onClick={() => setIsFollowing((prev) => !prev)}
-      >
-        {isFollowing ? "Following" : "Follow"}
-      </Button>
+      <div className="w-24 shrink-0">
+        <FollowButton
+          userId={user.id}
+          isFollowing={isFollowing}
+          onFollowChange={setIsFollowing}
+        />
+      </div>
     </div>
   );
 };

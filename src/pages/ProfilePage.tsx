@@ -70,6 +70,9 @@ function PublicProfile({ username }: { username: string }) {
         displayName={user.name}
         username={username}
         avatarUrl={user.image}
+        bio={user.bio}
+        location={user.location}
+        website={user.website}
         followingCount={user._count.followings}
         followersCount={user._count.followers}
         postsCount={user._count.posts}
@@ -84,9 +87,6 @@ function PublicProfile({ username }: { username: string }) {
           />
         }
       />
-      {user.bio && (
-        <p className="whitespace-pre-wrap text-content-primary">{user.bio}</p>
-      )}
       <UserProfilePostsTabs userId={user.id} />
     </div>
   );

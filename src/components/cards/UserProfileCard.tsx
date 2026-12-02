@@ -1,8 +1,9 @@
-import { CalendarDays, SquarePen } from "lucide-react";
+import { CalendarDays, LinkIcon, MapPinIcon, SquarePen } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import UserAvatar from "@/components/ui/UserAvatar.tsx";
+import { getWebsiteHref } from "@/lib/user.ts";
 
 type ProfileActionLabel = "Edit Profile" | "Follow" | "Unfollow";
 
@@ -10,6 +11,9 @@ export type UserProfileCardProps = {
   displayName: string;
   username?: string;
   avatarUrl?: string | null;
+  bio?: string | null;
+  location?: string | null;
+  website?: string | null;
   followingCount: number;
   followersCount: number;
   postsCount?: number;
@@ -23,6 +27,9 @@ export default function UserProfileCard({
   displayName,
   username,
   avatarUrl,
+  bio,
+  location,
+  website,
   followingCount,
   followersCount,
   postsCount,
@@ -32,6 +39,7 @@ export default function UserProfileCard({
   action,
 }: UserProfileCardProps) {
   const isEditAction = buttonText === "Edit Profile";
+  const websiteUrl = website?.trim() ? getWebsiteHref(website) : undefined;
 
   return (
     <article className="w-full rounded-xl border border-layout-border bg-layout-card p-6 shadow-sm">
@@ -52,6 +60,9 @@ export default function UserProfileCard({
             @{username.replace(/^@/, "")}
           </p>
         )}
+      <p className="mt-3 max-w-xl whitespace-pre-wrap text-sm text-content-secondary">
+        {bio?.trim() || "No bio yet."}
+      </p>
       </div>
 
       <div className="mt-6 grid grid-cols-3 text-center">
@@ -88,6 +99,30 @@ export default function UserProfileCard({
           {buttonText}
         </Button>
       )}
+
+      <div className="mt-5 flex flex-col gap-3 text-left text-sm text-content-secondary">
+        <div className="flex items-center gap-2">
+          <MapPinIcon aria-hidden="true" className="size-4 shrink-0" />
+          <span className="truncate">{location?.trim() || "No location"}</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <LinkIcon aria-hidden="true" className="size-4 shrink-0" />
+          {website?.trim() && websiteUrl ? (
+            <a
+              className="truncate underline-offset-4 hover:underline"
+              href={websiteUrl}
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              {website}
+            </a>
+          ) : website?.trim() ? (
+            <span className="truncate">{website}</span>
+          ) : (
+            <span>No website</span>
+          )}
+        </div>
+      </div>
 
       <p className="mt-5 flex items-center gap-2 text-xs text-content-secondary">
         <CalendarDays aria-hidden="true" className="size-4" />

@@ -2,17 +2,21 @@ import { useState } from "react";
 import { useSession } from "@/hooks/auth/useSession.ts";
 import { useUser } from "@/hooks/users/useUser.ts";
 import { useUpdateUserProfile } from "@/hooks/users/useUpdateUserProfile.ts";
+import { useUserPosts } from "@/hooks/users/useUserPosts.ts";
 import type { UpdateUserProfileInput } from "@/types/users.ts";
+import type { Post } from "@/types/post.ts";
 import UserProfileCard from "@/components/cards/UserProfileCard";
 import UserProfilePostsTabs from "@/components/cards/UserProfilePostsTabs.tsx";
 import EditProfileModal from "@/components/modals/EditProfileModal";
 import UserProfileSkeleton from "@/components/skeletons/UserProfileSkeleton";
 import { Button } from "@/components/ui/button";
+import { getUsername } from "@/lib/user.ts";
 
 export default function OwnProfile() {
   const { data: session } = useSession();
   const userId = session?.data.user.id;
   const userQuery = useUser(userId);
+  const postsQuery = useUserPosts<Post>(userId);
   const updateProfile = useUpdateUserProfile(userId ?? "");
   const [isEditOpen, setIsEditOpen] = useState(false);
 
@@ -63,9 +67,14 @@ export default function OwnProfile() {
       )}
       <UserProfileCard
         displayName={user.name}
+        username={getUsername(user.email)}
         avatarUrl={user.image}
+        bio={user.bio}
+        location={user.location}
+        website={user.website}
         followingCount={user._count.followings}
         followersCount={user._count.followers}
+        postsCount={postsQuery.data?.data.length}
         joinedDate={joinedDate}
         buttonText="Edit Profile"
         onAction={() => setIsEditOpen(true)}
