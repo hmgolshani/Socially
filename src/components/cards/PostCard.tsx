@@ -1,34 +1,54 @@
 import { useState } from "react";
+import { Link, useNavigate } from "react-router";
 import {
   HeartIcon,
   MessageCircleIcon,
   SendIcon,
   Trash2Icon,
 } from "lucide-react";
+import toast from "react-hot-toast";
 import UserAvatar from "@/components/ui/UserAvatar.tsx";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { Spinner } from "@/components/ui/spinner.tsx";
 import { Textarea } from "@/components/ui/textarea";
+import ImagePreviewModal from "@/components/modals/ImagePreviewModal.tsx";
 import DeletePostModal from "@/components/modals/DeletePostModal.tsx";
+import { useSession } from "@/hooks/auth/useSession.ts";
+import { useCreateComment } from "@/hooks/post/useCreateComment.ts";
+import { useDeletePost } from "@/hooks/post/useDeletePost.ts";
+import { useToggleLike } from "@/hooks/post/useToggleLike.ts";
 import { MIN_CONTENT_LENGTH } from "@/lib/constants.ts";
 import { formatTimeAgo } from "@/lib/date.ts";
+import { getErrorMessage } from "@/lib/error.ts";
+import { getImageUrl } from "@/lib/image.ts";
+import { getUsername } from "@/lib/user.ts";
 import { cn } from "@/lib/utils.ts";
-import type { Comment, Post, User } from "@/types/post.ts";
+import type { Comment, Post, PostAuthor } from "@/types/post.ts";
 
 type PostCardProps = {
   post: Post;
-  currentUser?: User;
-  onDelete?: (id: string) => void;
-  onComment?: (id: string, content: string) => void;
 };
 
-const AuthorAvatar = ({ user }: { user: User }) => {
+const AuthorAvatar = ({ user }: { user: PostAuthor }) => {
   return (
-    <UserAvatar name={user.name} username={user.username} src={user.image} />
+    <UserAvatar
+      name={user.name}
+      username={getUsername(user.email)}
+      src={getImageUrl(user.image)}
+    />
   );
 };
 
-const AuthorInfo = ({ user, createdAt }: { user: User; createdAt: string }) => {
+const AuthorInfo = ({
+  user,
+  createdAt,
+}: {
+  user: PostAuthor;
+  createdAt: string;
+}) => {
+  const username = getUsername(user.email);
+
   return (
     <div className="min-w-0">
       <div className="flex items-center gap-2">
@@ -36,7 +56,7 @@ const AuthorInfo = ({ user, createdAt }: { user: User; createdAt: string }) => {
           {user.name}
         </span>
         <span className="hidden truncate text-xs text-content-secondary sm:inline">
-          @{user.username}
+          @{username}
         </span>
         <span className="hidden text-xs text-content-secondary sm:inline">
           •
@@ -46,7 +66,7 @@ const AuthorInfo = ({ user, createdAt }: { user: User; createdAt: string }) => {
         </span>
       </div>
       <span className="block truncate text-xs text-content-secondary sm:hidden">
-        @{user.username}
+        @{username}
       </span>
     </div>
   );
@@ -69,30 +89,51 @@ const CommentItem = ({ comment }: { comment: Comment }) => {
 const actionClassName =
   "min-w-14 justify-start gap-2 px-2 tabular-nums transition-none active:not-aria-[haspopup]:translate-y-0";
 
-const PostCard = ({
-  post,
-  currentUser,
-  onDelete,
-  onComment,
-}: PostCardProps) => {
-  const [isLiked, setIsLiked] = useState(post.isLiked);
-  const [likes, setLikes] = useState(post.likes);
+const PostCard = ({ post }: PostCardProps) => {
   const [showComments, setShowComments] = useState(false);
   const [comment, setComment] = useState("");
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
-  const isOwner = currentUser?.username === post.author.username;
+  const navigate = useNavigate();
+  const { data: session } = useSession();
+  const currentUser = session?.data?.user;
+
+  const toggleLike = useToggleLike();
+  const deletePost = useDeletePost();
+  const createComment = useCreateComment();
+
+  const isOwner = currentUser?.id === post.authorId;
+  const isLiked =
+    !!currentUser && post.likes.some((like) => like.userId === currentUser.id);
   const commentLength = comment.trim().length;
   const isCommentTooShort = commentLength < MIN_CONTENT_LENGTH;
 
   const handleLike = () => {
-    setLikes((prev) => (isLiked ? prev - 1 : prev + 1));
-    setIsLiked((prev) => !prev);
+    if (!currentUser) {
+      navigate("/login");
+      return;
+    }
+
+    toggleLike.mutate(
+      { postId: post.id, userId: currentUser.id },
+      {
+        onError: (error) => {
+          toast.error(getErrorMessage(error, "Couldn't update the like."));
+        },
+      },
+    );
   };
 
   const handleComment = () => {
-    onComment?.(post.id, comment.trim());
-    setComment("");
+    createComment.mutate(
+      { postId: post.id, content: comment.trim() },
+      {
+        onSuccess: () => setComment(""),
+        onError: (error) => {
+          toast.error(getErrorMessage(error, "Couldn't send your comment."));
+        },
+      },
+    );
   };
 
   const handleCancelComment = () => {
@@ -101,8 +142,13 @@ const PostCard = ({
   };
 
   const handleDelete = () => {
-    onDelete?.(post.id);
     setIsDeleteOpen(false);
+    deletePost.mutate(post.id, {
+      onSuccess: () => toast.success("Post deleted"),
+      onError: (error) => {
+        toast.error(getErrorMessage(error, "Couldn't delete the post."));
+      },
+    });
   };
 
   return (
@@ -134,12 +180,13 @@ const PostCard = ({
           )}
 
           {post.image && (
-            <img
-              src={post.image}
-              alt={`Image posted by ${post.author.name}`}
-              loading="lazy"
-              className="mt-3 aspect-square w-full rounded-xl border border-layout-border object-cover sm:size-80"
-            />
+            <div className="mt-3 w-full sm:w-fit">
+              <ImagePreviewModal
+                src={getImageUrl(post.image)}
+                alt={`Image posted by ${post.author.name}`}
+                className="aspect-square w-full rounded-xl border border-layout-border object-cover sm:size-80"
+              />
+            </div>
           )}
         </div>
       </div>
@@ -148,6 +195,7 @@ const PostCard = ({
         <Button
           variant="ghost"
           aria-pressed={isLiked}
+          disabled={isOwner}
           onClick={handleLike}
           className={cn(
             actionClassName,
@@ -155,7 +203,7 @@ const PostCard = ({
           )}
         >
           <HeartIcon className={cn(isLiked && "fill-content-red")} />
-          {likes}
+          {post._count.likes}
         </Button>
 
         <Button
@@ -167,7 +215,7 @@ const PostCard = ({
           <MessageCircleIcon
             className={cn(showComments && "fill-brand-main")}
           />
-          {post.comments.length}
+          {post._count.comments}
         </Button>
       </div>
 
@@ -188,7 +236,7 @@ const PostCard = ({
               <CommentItem key={item.id} comment={item} />
             ))}
 
-            {currentUser && (
+            {currentUser ? (
               <>
                 <div className="flex gap-3 sm:gap-4">
                   <AuthorAvatar user={currentUser} />
@@ -197,6 +245,7 @@ const PostCard = ({
                     onChange={(e) => setComment(e.target.value)}
                     placeholder="Write a comment..."
                     aria-label="Write a comment"
+                    disabled={createComment.isPending}
                     className="min-h-25 resize-none rounded-sm border-layout-border bg-transparent text-content-primary placeholder:text-content-secondary dark:bg-transparent"
                   />
                 </div>
@@ -225,16 +274,30 @@ const PostCard = ({
                     </Button>
                     <Button
                       size="lg"
-                      disabled={isCommentTooShort}
+                      disabled={isCommentTooShort || createComment.isPending}
                       onClick={handleComment}
                       className="px-3 transition-none hover:bg-button-primary-hover active:not-aria-[haspopup]:translate-y-0"
                     >
-                      <SendIcon />
+                      {createComment.isPending ? <Spinner /> : <SendIcon />}
                       Comment
                     </Button>
                   </div>
                 </div>
               </>
+            ) : (
+              <div className="flex items-center justify-between gap-3 rounded-lg border border-layout-border p-4">
+                <p className="text-sm text-content-secondary">
+                  Sign in to write a comment
+                </p>
+                <Button
+                  size="sm"
+                  nativeButton={false}
+                  render={<Link to="/login" />}
+                  className="px-3 transition-none hover:bg-button-primary-hover active:not-aria-[haspopup]:translate-y-0"
+                >
+                  Sign in
+                </Button>
+              </div>
             )}
           </div>
         </div>

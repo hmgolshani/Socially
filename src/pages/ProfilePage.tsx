@@ -16,6 +16,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
+import { getUsername } from "@/lib/user.ts";
 import type { Post, User } from "@/types/post";
 
 const currentUser: User = {
@@ -26,12 +27,19 @@ const currentUser: User = {
 const posts: Post[] = [
   {
     id: "1",
-    author: currentUser,
+    authorId: "1",
+    author: {
+      name: currentUser.name,
+      email: `${currentUser.username}@example.com`,
+      image: null,
+    },
     content: "image",
+    image: null,
     createdAt: "2026-11-16T10:00:00Z",
-    likes: 1,
-    isLiked: false,
+    updatedAt: "2026-11-16T10:00:00Z",
+    likes: [],
     comments: [],
+    _count: { likes: 1, comments: 0 },
   },
 ];
 
@@ -115,7 +123,8 @@ const ProfilePage = () => {
   const isLoading = false;
   const profilePosts = posts.filter(
     (post) =>
-      post.author.username.toLowerCase() === profileUsername.toLowerCase(),
+      getUsername(post.author.email).toLowerCase() ===
+      profileUsername.toLowerCase(),
   );
 
   if (isLoading) return <UserProfileSkeleton />;
@@ -144,9 +153,7 @@ const ProfilePage = () => {
       <UserProfileTabs
         postsContent={
           profilePosts.length > 0 ? (
-            profilePosts.map((post) => (
-              <PostCard key={post.id} post={post} currentUser={currentUser} />
-            ))
+            profilePosts.map((post) => <PostCard key={post.id} post={post} />)
           ) : (
             <PostsEmptyState
               isOwnProfile={isOwnProfile}
@@ -156,9 +163,7 @@ const ProfilePage = () => {
         }
         likesContent={
           likedPosts.length > 0 ? (
-            likedPosts.map((post) => (
-              <PostCard key={post.id} post={post} currentUser={currentUser} />
-            ))
+            likedPosts.map((post) => <PostCard key={post.id} post={post} />)
           ) : (
             <LikesEmptyState />
           )
