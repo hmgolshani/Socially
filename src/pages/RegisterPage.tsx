@@ -4,7 +4,7 @@ import DotGrid from "@/components/DotGrid.tsx";
 const RegisterPage = () => {
   return (
     <div className="relative flex min-h-svh w-full items-center justify-center bg-background p-6 md:p-10">
-      <div className="absolute inset-0 opacity-15" aria-hidden="true">
+      <div className="absolute inset-0 opacity-80" aria-hidden="true">
         <DotGrid
           dotSize={1.5}
           gap={16}
