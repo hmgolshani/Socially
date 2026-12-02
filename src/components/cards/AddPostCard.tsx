@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { ImageIcon, SendIcon, XIcon } from "lucide-react";
 import toast from "react-hot-toast";
+import CharacterCount from "@/components/CharacterCount.tsx";
 import ImagePreviewModal from "@/components/modals/ImagePreviewModal.tsx";
 import UserAvatar from "@/components/ui/UserAvatar.tsx";
 import { Button } from "@/components/ui/button";
@@ -9,9 +10,12 @@ import { Spinner } from "@/components/ui/spinner.tsx";
 import { Textarea } from "@/components/ui/textarea";
 import { useCreatePost } from "@/hooks/post/useCreatePost.ts";
 import { useUploadImage } from "@/hooks/upload/useUploadImage.ts";
-import { MAX_IMAGE_SIZE_MB, MIN_CONTENT_LENGTH } from "@/lib/constants.ts";
+import {
+  MAX_IMAGE_SIZE_MB,
+  MAX_POST_LENGTH,
+  MIN_CONTENT_LENGTH,
+} from "@/lib/constants.ts";
 import { getErrorMessage } from "@/lib/error.ts";
-import { cn } from "@/lib/utils.ts";
 
 type AddPostCardProps = {
   name: string;
@@ -29,7 +33,7 @@ const AddPostCard = ({ name, username, image }: AddPostCardProps) => {
   const isPending = createPost.isPending || uploadImage.isPending;
 
   const length = content.trim().length;
-  const isTooShort = length < MIN_CONTENT_LENGTH;
+  const isInvalid = length < MIN_CONTENT_LENGTH || length > MAX_POST_LENGTH;
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -139,21 +143,12 @@ const AddPostCard = ({ name, username, image }: AddPostCardProps) => {
             <ImageIcon />
           </Button>
 
-          <span
-            className={cn(
-              "text-xs whitespace-nowrap text-content-secondary tabular-nums",
-              length > 0 && isTooShort && "text-content-red",
-            )}
-          >
-            {length > 0 && isTooShort
-              ? `${length} characters · min ${MIN_CONTENT_LENGTH}`
-              : `${length} characters`}
-          </span>
+          <CharacterCount length={length} max={MAX_POST_LENGTH} />
         </div>
 
         <Button
           size="lg"
-          disabled={isTooShort || isPending}
+          disabled={isInvalid || isPending}
           onClick={handleSubmit}
           className="px-3 transition-none hover:bg-button-primary-hover active:not-aria-[haspopup]:translate-y-0"
         >
