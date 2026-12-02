@@ -1,5 +1,6 @@
 import type { AuthUser } from "@/types/auth.ts";
-
+import { z } from "zod";
+import { updateUserProfileSchema } from "@/schemas/users.ts";
 export interface UserDetails extends AuthUser {
   bio: string | null;
   location: string | null;
@@ -15,12 +16,7 @@ export interface GetUserByIdResponse {
   success: boolean;
   data: UserDetails;
 }
-export interface UpdateUserProfileInput {
-  name: string;
-  bio: string;
-  location: string;
-  website: string;
-}
+export type UpdateUserProfileInput = z.infer<typeof updateUserProfileSchema>;
 export interface UpdateUserProfileResponse {
   message: string;
   success: boolean;
