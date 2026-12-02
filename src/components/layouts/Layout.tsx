@@ -34,6 +34,7 @@ const Layout = () => {
               <SideProfileCard
                 isLoading={userQuery.isPending && !profileUser}
                 user={{
+                  id: sessionUser.id,
                   name: profileUser?.name ?? sessionUser.name,
                   username: getUsername(profileUser?.email ?? sessionUser.email),
                   image: profileUser?.image ?? sessionUser.image,

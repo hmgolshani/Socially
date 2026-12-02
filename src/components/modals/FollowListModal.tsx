@@ -89,47 +89,51 @@ const FollowListModal = ({
           ) : (
             <div className="flex flex-col gap-2">
               {users.map((user) => (
-  <div
-    key={user.id}
-    className="flex items-center justify-between gap-3 rounded-lg p-2"
-  >
-    <UserLink
-      username={getUsername(user.email)}
-      className="flex min-w-0 items-center gap-3 hover:underline"
-    >
-      <div
-        className="flex min-w-0 items-center gap-3"
-        onClick={() => onOpenChange(false)}
-      >
-        <UserAvatar
-          name={user.name}
-          username={getUsername(user.email)}
-          src={user.image}
-          size="md"
-        />
+                <div
+                  key={user.id}
+                  className="flex items-center justify-between gap-3 rounded-lg p-2"
+                >
+                  <div className="flex min-w-0 items-center gap-3">
+                    <UserLink
+                      username={getUsername(user.email)}
+                      className="shrink-0 rounded-full transition-all hover:ring-2 hover:ring-content-secondary"
+                    >
+                      <span onClick={() => onOpenChange(false)}>
+                        <UserAvatar
+                          name={user.name}
+                          username={getUsername(user.email)}
+                          src={user.image}
+                          size="md"
+                        />
+                      </span>
+                    </UserLink>
 
-        <span className="truncate text-sm font-medium text-content-primary">
-          {user.name}
-        </span>
-      </div>
-    </UserLink>
+                    <UserLink
+                      username={getUsername(user.email)}
+                      className="truncate text-sm font-medium text-content-primary hover:underline"
+                    >
+                      <span onClick={() => onOpenChange(false)}>
+                        {user.name}
+                      </span>
+                    </UserLink>
+                  </div>
 
-    {viewerId && viewerId !== user.id && (
-      <div className="w-24 shrink-0">
-        <FollowButton
-          userId={user.id}
-          isFollowing={followingIds.has(user.id)}
-          isRefreshing={followingQuery.isFetching}
-          isStatusUnavailable={
-            followingQuery.isPending ||
-            followingQuery.isError ||
-            followingQuery.isPaused
-          }
-        />
-      </div>
-    )}
-  </div>
-))}
+                  {viewerId && viewerId !== user.id && (
+                    <div className="w-24 shrink-0">
+                      <FollowButton
+                        userId={user.id}
+                        isFollowing={followingIds.has(user.id)}
+                        isRefreshing={followingQuery.isFetching}
+                        isStatusUnavailable={
+                          followingQuery.isPending ||
+                          followingQuery.isError ||
+                          followingQuery.isPaused
+                        }
+                      />
+                    </div>
+                  )}
+                </div>
+              ))}
             </div>
           )}
         </div>
