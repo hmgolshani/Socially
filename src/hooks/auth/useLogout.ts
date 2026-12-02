@@ -7,7 +7,16 @@ export const useLogout = () => {
     mutationFn: logout,
     onSuccess: async () => {
       await queryClient.cancelQueries();
-      queryClient.clear();
+      queryClient.setQueryData(["session"], null);
+
+      queryClient.removeQueries({
+        predicate: (query) => query.queryKey[0] !== "session",
+        type: "inactive",
+      });
+
+      await queryClient.invalidateQueries({
+        predicate: (query) => query.queryKey[0] !== "session",
+      });
     },
   });
 };
