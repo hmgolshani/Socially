@@ -15,6 +15,8 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldLabel, FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import ProfileAvatarUpload from "@/components/shared/ProfileAvatarUpload.tsx";
+import { useUploadImage } from "@/hooks/upload/useUploadImage.ts";
 
 export type EditProfileValues = UpdateUserProfileInput;
 type EditProfileModalProps = {
@@ -22,12 +24,16 @@ type EditProfileModalProps = {
   onOpenChange: (open: boolean) => void;
   initialValues?: Partial<EditProfileValues>;
   onSave: (values: EditProfileValues) => void | Promise<void>;
+  username:string;
+  image?:string|null;
 };
 
 type EditProfileFormProps = {
   initialValues?: Partial<EditProfileValues>;
   onSave: (values: EditProfileValues) => void | Promise<void>;
   onClose: () => void;
+  username: string;
+  image?: string | null;
 };
 
 type LocationStatus = {
@@ -46,12 +52,15 @@ function EditProfileForm({
   initialValues,
   onSave,
   onClose,
+  username,
+  image,
 }: EditProfileFormProps) {
   const id = useId();
   const [locationStatus, setLocationStatus] = useState<LocationStatus | null>(
     null,
   );
-
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const uploadImage = useUploadImage();
   const form = useForm<EditProfileValues>({
     resolver: zodResolver(updateUserProfileSchema),
     defaultValues: {
@@ -149,7 +158,17 @@ function EditProfileForm({
     form.clearErrors("root");
 
     try {
-      await onSave(values);
+      if (selectedFile) {
+        const imageId = await uploadImage.mutateAsync(selectedFile);
+
+        await onSave({
+          ...values,
+          image: imageId,
+        });
+      } else {
+        await onSave(values);
+      }
+
       onClose();
     } catch {
       form.setError("root.server", {
@@ -176,6 +195,13 @@ function EditProfileForm({
       </div>
 
       <form className="flex flex-col gap-4" onSubmit={handleSubmit} noValidate>
+        <ProfileAvatarUpload
+          name={initialValues?.name ?? ""}
+          username={username}
+          image={image}
+          selectedFile={selectedFile}
+          onFileChange={setSelectedFile}
+        />
         <Field className="gap-2" data-invalid={!!errors.name}>
           <FieldLabel htmlFor={`${id}-name`}>Name</FieldLabel>
           <Input
@@ -282,6 +308,8 @@ export default function EditProfileModal({
   onOpenChange,
   initialValues,
   onSave,
+  username,
+  image,
 }: EditProfileModalProps) {
   const close = () => onOpenChange(false);
 
@@ -289,13 +317,15 @@ export default function EditProfileModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-[calc(100%-2rem)] gap-0 overflow-y-auto rounded-lg border border-layout-border bg-layout-card p-6 text-content-primary shadow-lg ring-0 sm:max-w-125 data-open:animate-none data-closed:animate-none"
+        className="max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-[calc(100%-2rem)] [scrollbar-width:thin] [scrollbar-color:#8884_transparent] gap-0 overflow-y-auto rounded-lg border border-layout-border bg-layout-card p-6 text-content-primary shadow-lg ring-0 sm:max-w-125 data-open:animate-none data-closed:animate-none"
       >
         {open && (
           <EditProfileForm
             initialValues={initialValues}
             onSave={onSave}
             onClose={close}
+            username={username}
+            image={image}
           />
         )}
       </DialogContent>
