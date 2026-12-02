@@ -1,9 +1,9 @@
-import { useId } from "react";
+import { useId, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { updateUserProfileSchema } from "@/schemas/users.ts";
 import type { UpdateUserProfileInput } from "@/types/users.ts";
-import { X } from "lucide-react";
+import { MapPin, X } from "lucide-react";
 
 import {
   Dialog,
@@ -30,12 +30,27 @@ type EditProfileFormProps = {
   onClose: () => void;
 };
 
+type LocationStatus = {
+  kind: "loading" | "success" | "warning" | "error";
+  message: string;
+};
+
+type ReverseGeocodeResult = {
+  locality?: string;
+  city?: string;
+  principalSubdivision?: string;
+  countryName?: string;
+};
+
 function EditProfileForm({
   initialValues,
   onSave,
   onClose,
 }: EditProfileFormProps) {
   const id = useId();
+  const [locationStatus, setLocationStatus] = useState<LocationStatus | null>(
+    null,
+  );
 
   const form = useForm<EditProfileValues>({
     resolver: zodResolver(updateUserProfileSchema),
@@ -48,6 +63,87 @@ function EditProfileForm({
   });
 
   const { errors, isSubmitting } = form.formState;
+  const isLocating = locationStatus?.kind === "loading";
+
+  const handleUseMyLocation = () => {
+    setLocationStatus(null);
+
+    if (!navigator.geolocation) {
+      setLocationStatus({
+        kind: "error",
+        message: "Your browser does not support location access.",
+      });
+      return;
+    }
+
+    setLocationStatus({
+      kind: "loading",
+      message: "Getting your location...",
+    });
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        void (async () => {
+          const { latitude, longitude } = position.coords;
+          const coordinates = `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
+          let placeName: string | undefined;
+
+          try {
+            const params = new URLSearchParams({
+              latitude: String(latitude),
+              longitude: String(longitude),
+              localityLanguage: "en",
+            });
+            const response = await fetch(
+              `https://api.bigdatacloud.net/data/reverse-geocode-client?${params}`,
+            );
+
+            if (!response.ok) {
+              throw new Error("Reverse geocoding failed");
+            }
+
+            const result = (await response.json()) as ReverseGeocodeResult;
+            const locality =
+              result.locality || result.city || result.principalSubdivision;
+            placeName = [locality, result.countryName]
+              .filter(Boolean)
+              .join(", ");
+          } catch {
+            // Keep the coordinates usable even if the place-name service is unavailable.
+          }
+
+          form.setValue(
+            "location",
+            placeName ? `${placeName} (${coordinates})` : coordinates,
+            { shouldDirty: true, shouldTouch: true, shouldValidate: true },
+          );
+          setLocationStatus(
+            placeName
+              ? {
+                  kind: "success",
+                  message: "Location added. Review it before saving.",
+                }
+              : {
+                  kind: "warning",
+                  message:
+                    "Coordinates added, but the place name could not be found.",
+                },
+          );
+        })();
+      },
+      (error) => {
+        const message =
+          error.code === error.PERMISSION_DENIED
+            ? "Allow location access in your browser to use this feature."
+            : error.code === error.TIMEOUT
+              ? "Location request timed out. Please try again."
+              : "Could not get your location. Please try again.";
+
+        setLocationStatus({ kind: "error", message });
+      },
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 },
+    );
+  };
 
   const handleSubmit = form.handleSubmit(async (values) => {
     form.clearErrors("root");
@@ -98,7 +194,7 @@ function EditProfileForm({
           <Textarea
             className="h-[116px] min-h-[116px] resize-none rounded-md"
             id={`${id}-bio`}
-            placeholder="Enter your Bio"
+            placeholder="No bio yet"
             {...form.register("bio")}
             aria-invalid={!!errors.bio}
           />
@@ -107,14 +203,49 @@ function EditProfileForm({
 
         <Field className="gap-2" data-invalid={!!errors.location}>
           <FieldLabel htmlFor={`${id}-location`}>Location</FieldLabel>
-          <Input
-            autoComplete="address-level2"
-            className="h-9 rounded-md"
-            id={`${id}-location`}
-            placeholder="Where you are at"
-            {...form.register("location")}
-            aria-invalid={!!errors.location}
-          />
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <Input
+              autoComplete="address-level2"
+              className="h-9 min-w-0 flex-1 rounded-md"
+              id={`${id}-location`}
+              placeholder="Where you are at"
+              disabled={isLocating}
+              {...form.register("location", {
+                onChange: () => setLocationStatus(null),
+              })}
+              aria-invalid={!!errors.location}
+            />
+            <Button
+              className="h-9 w-full shrink-0 rounded-md sm:w-auto"
+              type="button"
+              variant="outline"
+              loading={isLocating}
+              disabled={isSubmitting}
+              onClick={handleUseMyLocation}
+            >
+              <MapPin aria-hidden="true" />
+              {isLocating ? "Finding location..." : "My location"}
+            </Button>
+          </div>
+          <p className="text-xs text-content-secondary">
+            Your coordinates are sent to BigDataCloud to find the place name.
+            They are saved to your profile only when you save changes.
+          </p>
+          {locationStatus && (
+            <p
+              aria-live="polite"
+              className={
+                locationStatus.kind === "error"
+                  ? "text-sm text-destructive"
+                  : "text-sm text-content-secondary"
+              }
+              role={
+                locationStatus.kind === "error" ? "alert" : "status"
+              }
+            >
+              {locationStatus.message}
+            </p>
+          )}
           <FieldError errors={[errors.location]} />
         </Field>
 
@@ -136,7 +267,7 @@ function EditProfileForm({
           <Button
             className="h-9 min-w-[142px] rounded-md"
             type="submit"
-            disabled={isSubmitting}
+            disabled={isSubmitting || isLocating}
           >
             {isSubmitting ? "Saving..." : "Save Changes"}
           </Button>
