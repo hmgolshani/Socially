@@ -37,3 +37,13 @@ export interface GetUserProfileResponse {
   success: boolean;
   data: UserProfile;
 }
+
+export interface UsersApiResponse<TData> {
+  message: string;
+  success: boolean;
+  data: TData;
+}
+
+export type GetRecommendedUsersResponse = UsersApiResponse<UserDetails[]>;
+export type GetUserPostsResponse<TPost = unknown> = UsersApiResponse<TPost[]>;
+export type GetUserLikesResponse<TPost = unknown> = UsersApiResponse<TPost[]>;

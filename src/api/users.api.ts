@@ -5,14 +5,32 @@ import type {
   UpdateUserProfileResponse,
   ToggleFollowUserResponse,
   GetUserProfileResponse,
+  GetRecommendedUsersResponse,
+  GetUserPostsResponse,
+  GetUserLikesResponse,
 } from "@/types/users.ts";
 
-export const getUserById = async (id: string): Promise<GetUserByIdResponse> => {
+const ensureSuccess = <T extends { success: boolean; message: string }>(
+  response: T,
+  fallbackMessage: string,
+): T => {
+  if (!response.success) {
+    throw new Error(response.message || fallbackMessage);
+  }
+
+  return response;
+};
+
+export const getUserById = async (
+  id: string,
+  signal?: AbortSignal,
+): Promise<GetUserByIdResponse> => {
   const response = await api.get<GetUserByIdResponse>(
     `/api/users/${encodeURIComponent(id)}`,
+    { signal },
   );
 
-  return response.data;
+  return ensureSuccess(response.data, "Could not load user");
 };
 
 export const updateUserProfile = async (
@@ -24,7 +42,7 @@ export const updateUserProfile = async (
     values,
   );
 
-  return response.data;
+  return ensureSuccess(response.data, "Could not update profile");
 };
 export const toggleFollowUser = async (
   id: string,
@@ -37,6 +55,41 @@ export const toggleFollowUser = async (
     throw new Error(response.data.message || "Could not update follow status");
   }
   return response.data;
+};
+
+export const getRecommendedUsers = async (
+  signal?: AbortSignal,
+): Promise<GetRecommendedUsersResponse> => {
+  const response = await api.get<GetRecommendedUsersResponse>(
+    "/api/users/recommend",
+    { signal },
+  );
+
+  return ensureSuccess(response.data, "Could not load recommended users");
+};
+
+export const getUserPosts = async <TPost = unknown>(
+  id: string,
+  signal?: AbortSignal,
+): Promise<GetUserPostsResponse<TPost>> => {
+  const response = await api.get<GetUserPostsResponse<TPost>>(
+    `/api/users/${encodeURIComponent(id)}/posts`,
+    { signal },
+  );
+
+  return ensureSuccess(response.data, "Could not load user posts");
+};
+
+export const getUserLikes = async <TPost = unknown>(
+  id: string,
+  signal?: AbortSignal,
+): Promise<GetUserLikesResponse<TPost>> => {
+  const response = await api.get<GetUserLikesResponse<TPost>>(
+    `/api/users/${encodeURIComponent(id)}/likes`,
+    { signal },
+  );
+
+  return ensureSuccess(response.data, "Could not load liked posts");
 };
 
 export const getUserProfile = async (
