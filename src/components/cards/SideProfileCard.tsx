@@ -1,5 +1,5 @@
 import type { User } from "@/types/post.ts";
-import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import UserAvatar from "@/components/ui/UserAvatar.tsx";
 import { Separator } from "@/components/ui/separator";
 import { MapPinIcon, LinkIcon } from "lucide-react";
 
@@ -17,13 +17,13 @@ type SideProfileCardProps = {
 const SideProfileCard = ({ user }: SideProfileCardProps) => {
   return (
     <div className="rounded-xl border border-layout-border bg-layout-card p-6">
-      <Avatar className="mx-auto size-16">
-        <AvatarImage src={user.image} alt={user.name} />
-
-        <AvatarFallback className="bg-green-800 text-3xl text-white">
-          {user.name.charAt(0).toUpperCase()}
-        </AvatarFallback>
-      </Avatar>
+      <UserAvatar
+        name={user.name}
+        username={user.username}
+        src={user.image}
+        size="xl"
+        className="mx-auto size-16"
+      />
 
       <div className="mt-3 flex flex-col items-center gap-1 text-center">
         <p className="text-sm font-semibold text-content-primary">
