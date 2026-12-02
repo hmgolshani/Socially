@@ -84,6 +84,8 @@ export default function OwnProfile() {
       <EditProfileModal
         key={user.id}
         open={isEditOpen}
+        username={getUsername(user.email)}
+        image={user.image}
         onOpenChange={setIsEditOpen}
         initialValues={{
           name: user.name,
