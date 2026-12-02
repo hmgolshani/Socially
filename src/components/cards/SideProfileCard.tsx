@@ -1,13 +1,22 @@
-import type { User } from "@/types/post.ts";
 import UserAvatar from "@/components/ui/UserAvatar.tsx";
 import { Separator } from "@/components/ui/separator";
 import { MapPinIcon, LinkIcon } from "lucide-react";
+import { useState } from "react";
+import FollowListModal from "@/components/modals/FollowListModal";
+import {
+  useFollowList,
+  type FollowListType,
+} from "@/hooks/users/useFollowList";
 
-type ProfileUser = User & {
+type ProfileUser = {
+  id: string;
+  name: string;
+  username: string;
+  image?: string | null;
   followers: number;
   following: number;
-  location?: string;
-  website?: string;
+  location?: string | null;
+  website?: string | null;
 };
 
 type SideProfileCardProps = {
@@ -15,6 +24,15 @@ type SideProfileCardProps = {
 };
 
 const SideProfileCard = ({ user }: SideProfileCardProps) => {
+  const [open, setOpen] = useState(false);
+  const [type, setType] = useState<FollowListType>("followers");
+
+  const followList = useFollowList(user.id, type, open);
+
+  const handleOpenFollowList = (type: FollowListType) => {
+    setType(type);
+    setOpen(true);
+  };
   return (
     <div className="rounded-xl border border-layout-border bg-layout-card p-6">
       <UserAvatar
@@ -35,24 +53,48 @@ const SideProfileCard = ({ user }: SideProfileCardProps) => {
       <Separator className="my-4 bg-layout-border" />
 
       <div className="flex justify-between text-center">
-        <div className="flex flex-col gap-1">
+        <button
+          type="button"
+          onClick={() => handleOpenFollowList("following")}
+          className="flex cursor-pointer flex-col gap-1"
+        >
           <span className="text-sm font-semibold text-content-primary">
             {user.following}
           </span>
 
-          <span className="text-xs text-content-secondary">Following</span>
-        </div>
+          <span className="text-xs text-content-secondary hover:underline">
+            Following
+          </span>
+        </button>
 
-        <div className="flex flex-col gap-1">
+        <button
+          type="button"
+          onClick={() => handleOpenFollowList("followers")}
+          className="flex cursor-pointer flex-col gap-1"
+        >
           <span className="text-sm font-semibold text-content-primary">
             {user.followers}
           </span>
 
-          <span className="text-xs text-content-secondary">Followers</span>
-        </div>
+          <span className="text-xs text-content-secondary hover:underline">
+            Followers
+          </span>
+        </button>
       </div>
 
       <Separator className="my-4 bg-layout-border" />
+      <FollowListModal
+        open={open}
+        onOpenChange={setOpen}
+        type={type}
+        users={followList.data ?? []}
+        isPending={followList.isPending}
+        isError={followList.isError}
+        isFetching={followList.isFetching}
+        isPaused={followList.isPaused}
+        onRetry={() => void followList.refetch()}
+      />
+
       <div className="flex flex-col gap-3">
         <div className="flex items-center gap-2 text-sm text-content-secondary">
           <MapPinIcon className="size-4 shrink-0" />

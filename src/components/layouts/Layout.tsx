@@ -7,18 +7,14 @@ import { cn } from "cn";
 import { BackToTop } from "@/components/ui/back-to-top.tsx";
 import { useSession } from "@/hooks/auth/useSession.ts";
 import SideProfileCardSkeleton from "@/components/skeletons/SideProfileCardSkeleton.tsx";
-
+import { useUser } from "@/hooks/users/useUser.ts";
+import { getUsername } from "@/lib/user.ts";
 const Layout = () => {
   const { data: session, isPending } = useSession();
   const isAuthenticated = !!session?.data?.user;
-
-  const currentUser = {
-    name: "Seyed Ali Mousavi",
-    username: "samb.1376",
-    followers: 0,
-    following: 0,
-  };
-  // Delete later
+  const userId = session?.data?.user.id;
+  const userQuery = useUser(userId);
+  const currentUser = userQuery.data?.data;
 
   const { pathname } = useLocation();
   const isNotificationsPage = pathname === "/notifications";
@@ -33,10 +29,30 @@ const Layout = () => {
           <div className="sticky top-20">
             {isPending ? (
               <SideProfileCardSkeleton />
-            ) : isAuthenticated ? (
-              <SideProfileCard user={currentUser} />
-            ) : (
+            ) : !isAuthenticated ? (
               <SideSignInCard />
+            ) : currentUser ? (
+              <SideProfileCard
+                key={currentUser.id}
+                user={{
+                  id: currentUser.id,
+                  name: currentUser.name,
+                  username: getUsername(currentUser.email),
+                  image: currentUser.image,
+                  followers: currentUser._count.followers,
+                  following: currentUser._count.followings,
+                  location: currentUser.location,
+                  website: currentUser.website,
+                }}
+              />
+            ) : userQuery.isPaused ? (
+              <p className="text-sm text-content-secondary">You are offline.</p>
+            ) : userQuery.isPending ? (
+              <SideProfileCardSkeleton />
+            ) : (
+              <p className="text-sm text-content-secondary">
+                Could not load profile.
+              </p>
             )}{" "}
           </div>
         </aside>
