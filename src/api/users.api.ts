@@ -10,6 +10,7 @@ import type {
   GetRecommendedUsersResponse,
   GetUserPostsResponse,
   GetUserLikesResponse,
+  GetUserLikesApiResponse,
 } from "@/types/users.ts";
 
 const ensureSuccess = <T extends { success: boolean; message: string }>(
@@ -86,12 +87,31 @@ export const getUserLikes = async <TPost = unknown>(
   id: string,
   signal?: AbortSignal,
 ): Promise<GetUserLikesResponse<TPost>> => {
-  const response = await api.get<GetUserLikesResponse<TPost>>(
+  const response = await api.get<GetUserLikesApiResponse<TPost>>(
     `/api/users/${encodeURIComponent(id)}/likes`,
     { signal },
   );
 
-  return ensureSuccess(response.data, "Could not load liked posts");
+  const payload = ensureSuccess(
+    response.data,
+    "Could not load liked posts",
+  );
+
+  if (!Array.isArray(payload.data)) {
+    throw new Error("Invalid liked posts response");
+  }
+
+  const posts = payload.data
+    .map((item) => {
+      if (item && typeof item === "object" && "post" in item) {
+        return (item as { post: TPost | null }).post;
+      }
+
+      return item as TPost;
+    })
+    .filter((post): post is TPost => post !== null && post !== undefined);
+
+  return { ...payload, data: posts };
 };
 
 export const getUserProfile = async (
