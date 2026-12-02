@@ -24,7 +24,7 @@ createRoot(document.getElementById("root")!).render(
         <BrowserRouter>
           <ScrollRestoration />
           <App />
-          <Toaster position="bottom-left"/>
+          <Toaster position="bottom-left" toastOptions={{className:"bg-card! text-card-foreground! border! border-border! rounded-lg! text-sm!",}}/>
         </BrowserRouter>
       </ThemeProvider>
     </QueryClientProvider>
