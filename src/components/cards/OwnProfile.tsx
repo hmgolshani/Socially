@@ -4,6 +4,7 @@ import { useUser } from "@/hooks/users/useUser.ts";
 import { useUpdateUserProfile } from "@/hooks/users/useUpdateUserProfile.ts";
 import type { UpdateUserProfileInput } from "@/types/users.ts";
 import UserProfileCard from "@/components/cards/UserProfileCard";
+import UserProfilePostsTabs from "@/components/cards/UserProfilePostsTabs.tsx";
 import EditProfileModal from "@/components/modals/EditProfileModal";
 import UserProfileSkeleton from "@/components/skeletons/UserProfileSkeleton";
 import { Button } from "@/components/ui/button";
@@ -69,6 +70,7 @@ export default function OwnProfile() {
         buttonText="Edit Profile"
         onAction={() => setIsEditOpen(true)}
       />
+      <UserProfilePostsTabs userId={userId} isOwnProfile />
       <EditProfileModal
         key={user.id}
         open={isEditOpen}

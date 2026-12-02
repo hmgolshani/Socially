@@ -2,6 +2,7 @@ import { Link, useParams } from "react-router";
 import { isAxiosError } from "axios";
 import OwnProfile from "@/components/cards/OwnProfile";
 import UserProfileCard from "@/components/cards/UserProfileCard";
+import UserProfilePostsTabs from "@/components/cards/UserProfilePostsTabs.tsx";
 import FollowButton from "@/components/cards/FollowButton";
 import UserProfileSkeleton from "@/components/skeletons/UserProfileSkeleton";
 import { Button } from "@/components/ui/button";
@@ -86,6 +87,7 @@ function PublicProfile({ username }: { username: string }) {
       {user.bio && (
         <p className="whitespace-pre-wrap text-content-primary">{user.bio}</p>
       )}
+      <UserProfilePostsTabs userId={user.id} />
     </div>
   );
 }
