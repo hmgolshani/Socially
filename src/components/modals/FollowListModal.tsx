@@ -9,6 +9,8 @@ import UserAvatar from "@/components/ui/UserAvatar.tsx";
 import FollowListSkeleton from "@/components/skeletons/FollowListSkeleton";
 import type { FollowUser } from "@/types/users.ts";
 import type { FollowListType } from "@/hooks/users/useFollowList";
+import UserLink from "@/components/shared/UserLink.tsx";
+import { getUsername } from "@/lib/user.ts";
 
 type FollowListModalProps = {
   open: boolean;
@@ -44,7 +46,10 @@ const FollowListModal = ({
 
         <div className="max-h-[400px] overflow-y-auto">
           {isPaused ? (
-            <p role="status" className="py-8 text-center text-sm text-content-secondary">
+            <p
+              role="status"
+              className="py-8 text-center text-sm text-content-secondary"
+            >
               You are offline. Please check your connection.
             </p>
           ) : isPending ? (
@@ -76,16 +81,17 @@ const FollowListModal = ({
                   key={user.id}
                   className="flex items-center gap-3 rounded-lg p-2 transition-colors hover:bg-muted"
                 >
-                  <UserAvatar
-                    name={user.name}
-                    src={user.image}
-                    size="md"
-                  />
+                  <UserAvatar name={user.name} src={user.image} size="md" />
 
                   <div className="flex min-w-0 flex-col">
-                    <span className="truncate text-sm font-medium text-content-primary">
-                      {user.name}
-                    </span>
+                    <UserLink
+                      username={getUsername(user.email)}
+                      className="truncate text-sm font-medium text-content-primary hover:underline"
+                    >
+                      <span onClick={() => onOpenChange(false)}>
+                        {user.name}
+                      </span>
+                    </UserLink>
                   </div>
                 </div>
               ))}
