@@ -1,5 +1,7 @@
 import api from "@/lib/axios.ts";
 import type {
+  GetFollowersResponse,
+  GetFollowingsResponse,
   GetUserByIdResponse,
   UpdateUserProfileInput,
   UpdateUserProfileResponse,
@@ -104,4 +106,33 @@ export const getUserProfile = async (
     throw new Error(response.data.message || "Could not load profile");
   }
   return response.data;
+};
+export const getFollowers = async (
+  id: string,
+  signal?: AbortSignal,
+): Promise<GetFollowersResponse> => {
+  const response = await api.get<GetFollowersResponse>(
+    `/api/users/${encodeURIComponent(id)}/followers`,
+    { signal },
+  );
+
+  return ensureSuccess(
+    response.data,
+    "Could not load followers",
+  );
+};
+
+export const getFollowings = async (
+  id: string,
+  signal?: AbortSignal,
+): Promise<GetFollowingsResponse> => {
+  const response = await api.get<GetFollowingsResponse>(
+    `/api/users/${encodeURIComponent(id)}/followings`,
+    { signal },
+  );
+
+  return ensureSuccess(
+    response.data,
+    "Could not load followings",
+  );
 };
