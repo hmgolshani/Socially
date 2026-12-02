@@ -1,6 +1,7 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar.tsx";
 import { cn } from "@/lib/utils.ts";
 import ColorHash from "color-hash";
+import { getImageUrl } from "@/lib/image.ts";
 
 interface UserAvatarProps {
   name?: string;
@@ -26,9 +27,14 @@ const UserAvatar = ({name , src,username,size="md",className}:UserAvatarProps) =
   const displayName = name?.trim() || username?.trim() || "?" ;
   const initial = displayName.charAt(0).toUpperCase() ;
   const backgroundColor = colorHash.hex(username || displayName);
+
+  const isUuid = !!src && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(src);
+
+  const imageUrl = isUuid ? getImageUrl(src) : src;
+
   return (
     <Avatar className={cn("shrink-0",sizes[size], className)}>
-      <AvatarImage src={src || undefined} alt={displayName} className="object-cover "/>
+      <AvatarImage src={imageUrl|| undefined} alt={displayName} className="object-cover "/>
       <AvatarFallback className="font-medium text-gray-800" style={{ backgroundColor }}>
 
         {initial}
