@@ -1,4 +1,5 @@
 import { CalendarDays, SquarePen } from "lucide-react";
+import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import UserAvatar from "@/components/ui/UserAvatar.tsx";
@@ -15,6 +16,7 @@ export type UserProfileCardProps = {
   joinedDate: string;
   buttonText: ProfileActionLabel;
   onAction?: () => void;
+  action?: ReactNode;
 };
 
 export default function UserProfileCard({
@@ -27,6 +29,7 @@ export default function UserProfileCard({
   joinedDate,
   buttonText,
   onAction,
+  action,
 }: UserProfileCardProps) {
   const isEditAction = buttonText === "Edit Profile";
 
@@ -72,15 +75,19 @@ export default function UserProfileCard({
         </div>
       </div>
 
-      <Button
-        className="mt-6 h-9 w-full rounded-md"
-        size="lg"
-        type="button"
-        onClick={onAction}
-      >
-        {isEditAction && <SquarePen aria-hidden="true" className="size-4" />}
-        {buttonText}
-      </Button>
+      {action ? (
+        <div className="mt-6">{action}</div>
+      ) : (
+        <Button
+          className="mt-6 h-9 w-full rounded-md"
+          size="lg"
+          type="button"
+          onClick={onAction}
+        >
+          {isEditAction && <SquarePen aria-hidden="true" className="size-4" />}
+          {buttonText}
+        </Button>
+      )}
 
       <p className="mt-5 flex items-center gap-2 text-xs text-content-secondary">
         <CalendarDays aria-hidden="true" className="size-4" />

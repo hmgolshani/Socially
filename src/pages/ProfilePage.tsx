@@ -1,183 +1,100 @@
-import { useState } from "react";
-import { FileText, Heart, House, Plus } from "lucide-react";
 import { Link, useParams } from "react-router";
-
-import PostCard from "@/components/cards/PostCard.tsx";
+import { isAxiosError } from "axios";
 import OwnProfile from "@/components/cards/OwnProfile";
 import UserProfileCard from "@/components/cards/UserProfileCard";
-import UserProfileTabs from "@/components/cards/UserProfileTabs";
-import EditProfileModal from "@/components/modals/EditProfileModal";
-import UserProfileSkeleton from "@/components/skeletons/UserProfileSkeleton.tsx";
+import FollowButton from "@/components/cards/FollowButton";
+import UserProfileSkeleton from "@/components/skeletons/UserProfileSkeleton";
 import { Button } from "@/components/ui/button";
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/ui/empty";
-import type { Post, User } from "@/types/post";
+import { useUserProfile } from "@/hooks/users/useUserProfile";
+import { useSession } from "@/hooks/auth/useSession";
 
-const currentUser: User = {
-  name: "Seyed Ali Mousavi",
-  username: "samb.1376",
-};
+function PublicProfile({ username }: { username: string }) {
+  const { data: session } = useSession();
+  const query = useUserProfile(username);
 
-const posts: Post[] = [
-  {
-    id: "1",
-    author: currentUser,
-    content: "image",
-    createdAt: "2026-11-16T10:00:00Z",
-    likes: 1,
-    isLiked: false,
-    comments: [],
-  },
-];
+  if (query.isPaused && !query.data) {
+    return <p role="status">You are offline. Please check your connection.</p>;
+  }
+  if (query.isPending) return <UserProfileSkeleton />;
 
-const likedPosts: Post[] = [];
-
-const emptyStateClassName =
-  "min-h-56 rounded-xl border border-layout-border bg-layout-card p-8";
-
-function PostsEmptyState({
-  isOwnProfile,
-  username,
-}: {
-  isOwnProfile: boolean;
-  username: string;
-}) {
-  return (
-    <Empty className={emptyStateClassName}>
-      <EmptyHeader>
-        <EmptyMedia variant="icon">
-          <FileText aria-hidden="true" />
-        </EmptyMedia>
-        <EmptyTitle>No posts yet</EmptyTitle>
-        <EmptyDescription>
-          {isOwnProfile
-            ? "Share your first post with your community."
-            : `@${username} hasn't shared any posts yet.`}
-        </EmptyDescription>
-      </EmptyHeader>
-      {isOwnProfile && (
-        <EmptyContent>
+  if (!query.data) {
+    const notFound =
+      isAxiosError(query.error) && query.error.response?.status === 404;
+    return (
+      <div role="alert" className="flex flex-col items-start gap-3">
+        <p>
+          {notFound ? "Profile not found." : "Could not load this profile."}
+        </p>
+        {notFound ? (
           <Button nativeButton={false} render={<Link to="/" />}>
-            <Plus aria-hidden="true" />
-            Create a post
+            Back to home
           </Button>
-        </EmptyContent>
-      )}
-    </Empty>
+        ) : (
+          <Button
+            disabled={query.isFetching}
+            onClick={() => void query.refetch()}
+          >
+            {query.isFetching ? "Retrying..." : "Try again"}
+          </Button>
+        )}
+      </div>
+    );
+  }
+
+  const user = query.data.data;
+  if (session?.data.user.id === user.id) return <OwnProfile key={user.id} />;
+
+  const isFollowing = user.followers.some(
+    (follower) => follower.followerId === session?.data.user.id,
   );
-}
-
-function LikesEmptyState() {
-  return (
-    <Empty className={emptyStateClassName}>
-      <EmptyHeader>
-        <EmptyMedia variant="icon">
-          <Heart aria-hidden="true" />
-        </EmptyMedia>
-        <EmptyTitle>No liked posts yet</EmptyTitle>
-        <EmptyDescription>
-          Posts you like will show up here. Find something interesting on Home.
-        </EmptyDescription>
-      </EmptyHeader>
-      <EmptyContent>
-        <Button nativeButton={false} render={<Link to="/" />}>
-          <House aria-hidden="true" />
-          Explore posts
-        </Button>
-      </EmptyContent>
-    </Empty>
-  );
-}
-
-const ProfilePage = () => {
-  const { username: routeUsername } = useParams();
-  const profileUsername = (routeUsername ?? currentUser.username).replace(
-    /^@/,
-    "",
-  );
-  const isOwnProfile =
-    profileUsername.toLowerCase() === currentUser.username.toLowerCase();
-
-  const [isEditOpen, setIsEditOpen] = useState(false);
-  const [profile, setProfile] = useState({
-    name: currentUser.name,
-    bio: "",
-    location: "",
-    website: "",
-  });
-
-  // Connect this state to the profile query when API data replaces these mock values.
-  const isLoading = false;
-  const profilePosts = posts.filter(
-    (post) =>
-      post.author.username.toLowerCase() === profileUsername.toLowerCase(),
-  );
-
-  if (!routeUsername) return <OwnProfile />;
-
-  if (isLoading) return <UserProfileSkeleton />;
-
-  const displayName = isOwnProfile ? profile.name : profileUsername;
-  const profileUser: User = {
-    name: displayName,
-    username: profileUsername,
-    ...(isOwnProfile && currentUser.image ? { image: currentUser.image } : {}),
-  };
+  const joinedDate = new Intl.DateTimeFormat("en-US", {
+    month: "long",
+    year: "numeric",
+  }).format(new Date(user.createdAt));
 
   return (
     <div className="flex flex-col gap-6">
+      {(query.isError || query.isPaused) && (
+        <div role="alert" className="flex flex-col items-start gap-3">
+          <p>Could not refresh follow status. Please check your connection.</p>
+          <Button
+            disabled={query.isFetching}
+            onClick={() => void query.refetch()}
+          >
+            Try again
+          </Button>
+        </div>
+      )}
       <UserProfileCard
-        displayName={profileUser.name}
-        username={profileUser.username}
-        avatarUrl={profileUser.image}
-        followingCount={0}
-        followersCount={0}
-        postsCount={profilePosts.length}
-        joinedDate="November 2025"
-        buttonText={isOwnProfile ? "Edit Profile" : "Follow"}
-        onAction={isOwnProfile ? () => setIsEditOpen(true) : undefined}
-      />
-
-      <UserProfileTabs
-        postsContent={
-          profilePosts.length > 0 ? (
-            profilePosts.map((post) => (
-              <PostCard key={post.id} post={post} currentUser={currentUser} />
-            ))
-          ) : (
-            <PostsEmptyState
-              isOwnProfile={isOwnProfile}
-              username={profileUsername}
-            />
-          )
-        }
-        likesContent={
-          likedPosts.length > 0 ? (
-            likedPosts.map((post) => (
-              <PostCard key={post.id} post={post} currentUser={currentUser} />
-            ))
-          ) : (
-            <LikesEmptyState />
-          )
+        displayName={user.name}
+        username={username}
+        avatarUrl={user.image}
+        followingCount={user._count.followings}
+        followersCount={user._count.followers}
+        postsCount={user._count.posts}
+        joinedDate={joinedDate}
+        buttonText={isFollowing ? "Unfollow" : "Follow"}
+        action={
+          <FollowButton
+            userId={user.id}
+            isFollowing={isFollowing}
+            isRefreshing={query.isFetching}
+            isStatusUnavailable={query.isError || query.isPaused}
+          />
         }
       />
-
-      {isOwnProfile && (
-        <EditProfileModal
-          open={isEditOpen}
-          onOpenChange={setIsEditOpen}
-          initialValues={profile}
-          onSave={setProfile}
-        />
+      {user.bio && (
+        <p className="whitespace-pre-wrap text-content-primary">{user.bio}</p>
       )}
     </div>
   );
-};
+}
 
-export default ProfilePage;
+export default function ProfilePage() {
+  const { username } = useParams();
+  return username ? (
+    <PublicProfile key={username} username={username} />
+  ) : (
+    <OwnProfile />
+  );
+}

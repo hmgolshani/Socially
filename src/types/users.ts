@@ -21,3 +21,19 @@ export interface UpdateUserProfileResponse {
   message: string;
   success: boolean;
 }
+
+export interface ToggleFollowUserResponse {
+  message: string;
+  success: boolean;
+}
+
+export interface UserProfile extends UserDetails {
+  _count: UserDetails["_count"] & { posts: number };
+  followers: { followerId: string }[];
+}
+
+export interface GetUserProfileResponse {
+  message: string;
+  success: boolean;
+  data: UserProfile;
+}
