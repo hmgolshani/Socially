@@ -15,3 +15,13 @@ export interface GetUserByIdResponse {
   success: boolean;
   data: UserDetails;
 }
+export interface UpdateUserProfileInput {
+  name: string;
+  bio: string;
+  location: string;
+  website: string;
+}
+export interface UpdateUserProfileResponse {
+  message: string;
+  success: boolean;
+}
