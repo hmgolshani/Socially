@@ -16,6 +16,7 @@ import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner.tsx";
 import { Textarea } from "@/components/ui/textarea";
 import CharacterCount from "@/components/CharacterCount.tsx";
+import LinkifiedText from "@/components/LinkifiedText.tsx";
 import ImagePreviewModal from "@/components/modals/ImagePreviewModal.tsx";
 import DeletePostModal from "@/components/modals/DeletePostModal.tsx";
 import UserLink from "@/components/shared/UserLink.tsx";
@@ -270,7 +271,7 @@ const CommentItem = ({ comment, postId, currentUser }: CommentItemProps) => {
           />
         ) : (
           <p className="mt-1 text-sm break-words whitespace-pre-wrap text-content-primary">
-            {comment.content}
+            <LinkifiedText text={comment.content} />
           </p>
         )}
       </div>
@@ -476,7 +477,7 @@ const PostCard = ({ post }: PostCardProps) => {
             <>
               {post.content && (
                 <p className="mt-1 text-sm break-words whitespace-pre-wrap text-content-primary">
-                  {post.content}
+                  <LinkifiedText text={post.content} />
                 </p>
               )}
 
