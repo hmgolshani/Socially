@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import {
   CheckIcon,
@@ -16,8 +16,10 @@ import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner.tsx";
 import { Textarea } from "@/components/ui/textarea";
 import CharacterCount from "@/components/CharacterCount.tsx";
+import LinkifiedText from "@/components/LinkifiedText.tsx";
 import ImagePreviewModal from "@/components/modals/ImagePreviewModal.tsx";
 import DeletePostModal from "@/components/modals/DeletePostModal.tsx";
+import UserLink from "@/components/shared/UserLink.tsx";
 import { useSession } from "@/hooks/auth/useSession.ts";
 import { useCreateComment } from "@/hooks/post/useCreateComment.ts";
 import { useDeleteComment } from "@/hooks/post/useDeleteComment.ts";
@@ -45,12 +47,16 @@ type PostCardProps = {
 };
 
 const AuthorAvatar = ({ user }: { user: PostAuthor }) => {
+  const username = getUsername(user.email);
+
   return (
-    <UserAvatar
-      name={user.name}
-      username={getUsername(user.email)}
-      src={getImageUrl(user.image)}
-    />
+    <UserLink username={username} className="shrink-0 self-start rounded-full">
+      <UserAvatar
+        name={user.name}
+        username={username}
+        src={getImageUrl(user.image)}
+      />
+    </UserLink>
   );
 };
 
@@ -66,12 +72,18 @@ const AuthorInfo = ({
   return (
     <div className="min-w-0">
       <div className="flex items-center gap-2">
-        <span className="truncate font-semibold text-content-primary">
+        <UserLink
+          username={username}
+          className="truncate font-semibold text-content-primary hover:underline"
+        >
           {user.name}
-        </span>
-        <span className="hidden truncate text-xs text-content-secondary sm:inline">
+        </UserLink>
+        <UserLink
+          username={username}
+          className="hidden truncate text-xs text-content-secondary hover:underline sm:inline"
+        >
           @{username}
-        </span>
+        </UserLink>
         <span className="hidden text-xs text-content-secondary sm:inline">
           •
         </span>
@@ -79,9 +91,12 @@ const AuthorInfo = ({
           {formatTimeAgo(createdAt)}
         </span>
       </div>
-      <span className="block truncate text-xs text-content-secondary sm:hidden">
+      <UserLink
+        username={username}
+        className="block truncate text-xs text-content-secondary hover:underline sm:hidden"
+      >
         @{username}
-      </span>
+      </UserLink>
     </div>
   );
 };
@@ -256,7 +271,7 @@ const CommentItem = ({ comment, postId, currentUser }: CommentItemProps) => {
           />
         ) : (
           <p className="mt-1 text-sm break-words whitespace-pre-wrap text-content-primary">
-            {comment.content}
+            <LinkifiedText text={comment.content} />
           </p>
         )}
       </div>
@@ -281,10 +296,24 @@ const PostCard = ({ post }: PostCardProps) => {
   const [newImage, setNewImage] = useState<File>();
   const [newImagePreview, setNewImagePreview] = useState<string>();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
 
   const navigate = useNavigate();
   const { data: session } = useSession();
   const currentUser = session?.data?.user;
+
+  useEffect(() => {
+    if (currentUser || !showComments) return;
+
+    const handlePointerDown = (e: PointerEvent) => {
+      if (!cardRef.current?.contains(e.target as Node)) {
+        setShowComments(false);
+      }
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => document.removeEventListener("pointerdown", handlePointerDown);
+  }, [currentUser, showComments]);
 
   const toggleLike = useToggleLike();
   const deletePost = useDeletePost();
@@ -389,7 +418,10 @@ const PostCard = ({ post }: PostCardProps) => {
   };
 
   return (
-    <div className="rounded-xl border border-layout-border bg-layout-card p-4 sm:p-6">
+    <div
+      ref={cardRef}
+      className="rounded-xl border border-layout-border bg-layout-card p-4 sm:p-6"
+    >
       <div className="flex gap-3 sm:gap-4">
         <AuthorAvatar user={post.author} />
 
@@ -445,7 +477,7 @@ const PostCard = ({ post }: PostCardProps) => {
             <>
               {post.content && (
                 <p className="mt-1 text-sm break-words whitespace-pre-wrap text-content-primary">
-                  {post.content}
+                  <LinkifiedText text={post.content} />
                 </p>
               )}
 
