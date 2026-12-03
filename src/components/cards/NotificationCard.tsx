@@ -4,6 +4,7 @@ import {
   MessageCircleIcon,
   UserPlusIcon,
 } from "lucide-react";
+import UserLink from "@/components/shared/UserLink.tsx";
 import UserAvatar from "@/components/ui/UserAvatar.tsx";
 import { formatTimeAgo } from "@/lib/date.ts";
 import { cn } from "@/lib/utils.ts";
@@ -22,17 +23,17 @@ const notificationConfig: Record<
     actionText: string;
   }
 > = {
-  like: {
+  LIKE: {
     icon: HeartIcon,
     iconClassName: "text-content-red",
     actionText: "liked your post",
   },
-  comment: {
+  COMMENT: {
     icon: MessageCircleIcon,
     iconClassName: "text-brand-main",
     actionText: "commented on your post",
   },
-  follow: {
+  FOLLOW: {
     icon: UserPlusIcon,
     iconClassName: "text-emerald-500",
     actionText: "started following you",
@@ -49,8 +50,11 @@ const NotificationCard = ({
     actionText,
   } = notificationConfig[notification.type];
 
+  const creatorUsername =
+    notification.creator.username ?? notification.creator.email.split("@")[0];
+
   const handleClick = () => {
-    if (!notification.isRead) {
+    if (!notification.read) {
       onMarkAsRead?.(notification.id);
     }
   };
@@ -60,15 +64,17 @@ const NotificationCard = ({
       onClick={handleClick}
       className={cn(
         "flex items-start gap-3 border-b border-layout-border px-4 py-4 transition-colors hover:bg-muted/50 sm:px-6",
-        !notification.isRead && "cursor-pointer bg-muted/40",
+        !notification.read && "cursor-pointer bg-muted/40",
       )}
     >
-      <UserAvatar
-        src={notification.sender.image}
-        name={notification.sender.name}
-        username={notification.sender.username}
-        size="md"
-      />
+      <UserLink username={creatorUsername} className="shrink-0 rounded-full">
+        <UserAvatar
+          src={notification.creator.image}
+          name={notification.creator.name}
+          username={creatorUsername}
+          size="md"
+        />
+      </UserLink>
 
       <div className="min-w-0 flex-1 space-y-2">
         <div className="flex items-start justify-between gap-2">
@@ -76,12 +82,17 @@ const NotificationCard = ({
             <Icon className={cn("mt-0.5 size-4 shrink-0", iconClassName)} />
 
             <p className="text-content-primary">
-              <span className="font-semibold">{notification.sender.name}</span>{" "}
+              <UserLink
+                username={creatorUsername}
+                className="font-semibold hover:underline"
+              >
+                {notification.creator.name}
+              </UserLink>{" "}
               {actionText}
             </p>
           </div>
 
-          {!notification.isRead && (
+          {!notification.read && (
             <span
               aria-label="Unread notification"
               className="mt-1.5 size-2 shrink-0 rounded-full bg-brand-main"
@@ -90,18 +101,18 @@ const NotificationCard = ({
         </div>
 
         <div className="space-y-2 sm:pl-6">
-          {notification.postContent && (
+          {notification.post?.content && (
             <div className="rounded-md bg-muted/50 px-3 py-2 text-xs text-content-secondary sm:text-sm">
               <p className="line-clamp-2 break-words">
-                {notification.postContent}
+                {notification.post.content}
               </p>
             </div>
           )}
 
-          {notification.type === "comment" && notification.commentContent && (
+          {notification.type === "COMMENT" && notification.comment?.content && (
             <div className="rounded-md bg-button-tertiary-normal px-3 py-2 text-xs text-content-primary sm:text-sm">
               <p className="line-clamp-3 break-words">
-                {notification.commentContent}
+                {notification.comment.content}
               </p>
             </div>
           )}

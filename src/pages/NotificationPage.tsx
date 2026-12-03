@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { BellOffIcon } from "lucide-react";
+import { AlertCircleIcon, BellOffIcon } from "lucide-react";
 import NotificationCard from "@/components/cards/NotificationCard.tsx";
 import NotificationSkeleton from "@/components/skeletons/NotificationSkeleton.tsx";
 import { Button } from "@/components/ui/button";
@@ -10,84 +9,31 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
-import { hoursAgo } from "@/lib/date.ts";
-import type { Notification } from "@/types/notification.ts";
-
-// Delete later
-const initialNotifications: Notification[] = [
-  {
-    id: "1",
-    type: "comment",
-    sender: {
-      name: "Ali Mousavi",
-      username: "ali.mousavi",
-    },
-    postContent: "test post",
-    commentContent: "tests",
-    isRead: false,
-    createdAt: hoursAgo(1),
-  },
-  {
-    id: "2",
-    type: "like",
-    sender: {
-      name: "Ali Mousavi",
-      username: "ali.mousavi",
-    },
-    postContent: "test post",
-    isRead: false,
-    createdAt: hoursAgo(3),
-  },
-  {
-    id: "3",
-    type: "comment",
-    sender: {
-      name: "Ali Mousavi",
-      username: "ali.mousavi",
-    },
-    postContent: "test post",
-    commentContent: "tests",
-    isRead: true,
-    createdAt: hoursAgo(5),
-  },
-  {
-    id: "4",
-    type: "like",
-    sender: {
-      name: "Ali Mousavi",
-      username: "ali.mousavi",
-    },
-    postContent: "test post",
-    isRead: true,
-    createdAt: hoursAgo(13),
-  },
-  {
-    id: "5",
-    type: "follow",
-    sender: {
-      name: "Ali Mousavi",
-      username: "ali.mousavi",
-    },
-    isRead: false,
-    createdAt: hoursAgo(2),
-  },
-];
+import { useMarkNotificationsAsRead } from "@/hooks/notifications/useMarkNotificationsAsRead.ts";
+import { useNotifications } from "@/hooks/notifications/useNotifications.ts";
 
 const NotificationPage = () => {
-  // Delete later
-  const [notifications, setNotifications] =
-    useState<Notification[]>(initialNotifications);
-  const isLoading: boolean = false;
-  const unreadCount = notifications.filter((item) => !item.isRead).length;
+  const { data, isLoading, isError, refetch, isRefetching } =
+    useNotifications();
+  const {
+    mutate: markAsRead,
+    isPending: isMarkingAsRead,
+    isError: isMarkError,
+  } = useMarkNotificationsAsRead();
+
+  const notifications = data?.data ?? [];
+  const unreadIds = notifications
+    .filter((item) => !item.read)
+    .map((item) => item.id);
+  const unreadCount = unreadIds.length;
 
   const handleMarkAllAsRead = () => {
-    setNotifications((prev) => prev.map((item) => ({ ...item, isRead: true })));
+    if (unreadIds.length === 0) return;
+    markAsRead({ ids: unreadIds });
   };
 
   const handleMarkAsRead = (id: string) => {
-    setNotifications((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, isRead: true } : item)),
-    );
+    markAsRead({ ids: [id] });
   };
 
   return (
@@ -96,7 +42,7 @@ const NotificationPage = () => {
         <h1 className="text-base font-semibold text-content-primary">
           Notifications
         </h1>
-        {!isLoading && (
+        {!isLoading && !isError && (
           <div className="flex items-center gap-3">
             <span className="text-xs text-content-secondary">
               {unreadCount} unread
@@ -107,6 +53,7 @@ const NotificationPage = () => {
                 variant="outline"
                 size="xs"
                 onClick={handleMarkAllAsRead}
+                loading={isMarkingAsRead}
                 className="rounded-full"
               >
                 Mark as read
@@ -116,8 +63,39 @@ const NotificationPage = () => {
         )}
       </div>
 
+      {isMarkError && (
+        <div
+          role="alert"
+          className="border-b border-destructive/20 bg-destructive/10 px-4 py-2 text-xs text-destructive sm:px-6"
+        >
+          Failed to mark notification as read. Please try again.
+        </div>
+      )}
+
       {isLoading ? (
         <NotificationSkeleton />
+      ) : isError ? (
+        <Empty className="py-16">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <AlertCircleIcon className="text-destructive" />
+            </EmptyMedia>
+            <EmptyTitle>Failed to load notifications</EmptyTitle>
+            <EmptyDescription>
+              Something went wrong while fetching your notifications. Please try
+              again.
+            </EmptyDescription>
+          </EmptyHeader>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => refetch()}
+            loading={isRefetching}
+          >
+            Try again
+          </Button>
+        </Empty>
       ) : notifications.length === 0 ? (
         <Empty className="py-16">
           <EmptyHeader>
