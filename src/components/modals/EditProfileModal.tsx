@@ -42,9 +42,7 @@ type LocationStatus = {
 };
 
 type ReverseGeocodeResult = {
-  locality?: string;
   city?: string;
-  principalSubdivision?: string;
   countryName?: string;
 };
 
@@ -94,8 +92,6 @@ function EditProfileForm({
       (position) => {
         void (async () => {
           const { latitude, longitude } = position.coords;
-          const coordinates = `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
-          let placeName: string | undefined;
 
           try {
             const params = new URLSearchParams({
@@ -112,32 +108,34 @@ function EditProfileForm({
             }
 
             const result = (await response.json()) as ReverseGeocodeResult;
-            const locality =
-              result.locality || result.city || result.principalSubdivision;
-            placeName = [locality, result.countryName]
-              .filter(Boolean)
-              .join(", ");
-          } catch {
-            // Keep the coordinates usable even if the place-name service is unavailable.
-          }
+            const city = result.city?.trim();
+            const country = result.countryName?.trim();
 
-          form.setValue(
-            "location",
-            placeName ? `${placeName} (${coordinates})` : coordinates,
-            { shouldDirty: true, shouldTouch: true, shouldValidate: true },
-          );
-          setLocationStatus(
-            placeName
-              ? {
-                  kind: "success",
-                  message: "Location added. Review it before saving.",
-                }
-              : {
-                  kind: "warning",
-                  message:
-                    "Coordinates added, but the place name could not be found.",
-                },
-          );
+            if (!city || !country) {
+              setLocationStatus({
+                kind: "warning",
+                message:
+                  "Could not identify both city and country. No location was added.",
+              });
+              return;
+            }
+
+            form.setValue("location", `${country}, ${city}`, {
+              shouldDirty: true,
+              shouldTouch: true,
+              shouldValidate: true,
+            });
+            setLocationStatus({
+              kind: "success",
+              message: "City and country added. Review them before saving.",
+            });
+          } catch {
+            setLocationStatus({
+              kind: "error",
+              message:
+                "Could not find your city and country. Please try again or enter them manually.",
+            });
+          }
         })();
       },
       (error) => {
@@ -254,8 +252,8 @@ function EditProfileForm({
             </Button>
           </div>
           <p className="text-xs text-content-secondary">
-            Your coordinates are sent to BigDataCloud to find the place name.
-            They are saved to your profile only when you save changes.
+            Your coordinates are sent to BigDataCloud only to find the city and
+            country. Only the city and country are saved to your profile.
           </p>
           {locationStatus && (
             <p
