@@ -71,3 +71,5 @@ export type GetUserLikesApiResponse<TPost = unknown> = UsersApiResponse<
   Array<TPost | UserLikeRecord<TPost>>
 >;
 export type GetUserLikesResponse<TPost = unknown> = UsersApiResponse<TPost[]>;
+
+export type SearchUsersResponse = UsersApiResponse<Following[]>;
