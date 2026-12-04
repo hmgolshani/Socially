@@ -5,6 +5,7 @@ import { Menu} from "lucide-react";
 import { NavLink, type NavLinkRenderProps } from "react-router";
 import { navItems } from "@/components/layouts/navItems.ts";
 import AuthButton from "@/components/layouts/AuthButton.tsx";
+import SearchUsers from "@/components/SearchUsers.tsx";
 
 type MobileSidebarProps = {
   isAuthenticated: boolean;
@@ -18,6 +19,7 @@ const MobileSidebar = ({isAuthenticated,navLinkClass,onLogout,loading ,open,onOp
   return (
     <div className="flex items-center gap-4 lg:hidden">
       <ModeToggle />
+      {isAuthenticated && <SearchUsers />}
 
       <Sheet open={open} onOpenChange={onOpenChange}>
         <SheetTrigger render={<Button size="icon" />} aria-label="Open menu">
@@ -46,7 +48,7 @@ const MobileSidebar = ({isAuthenticated,navLinkClass,onLogout,loading ,open,onOp
 
             <AuthButton
               isAuthenticated={isAuthenticated}
-              onClick={isAuthenticated ?onLogout : undefined}
+              onClick={isAuthenticated ? onLogout : undefined}
               loading={loading}
             />
           </nav>
