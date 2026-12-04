@@ -1,8 +1,13 @@
 import { z } from "zod";
 
+export const MAX_BIO_LENGTH = 160;
+
 export const updateUserProfileSchema = z.object({
   name: z.string().trim().min(1, "Name is required"),
-  bio: z.string().trim(),
+  bio: z
+    .string()
+    .trim()
+    .max(MAX_BIO_LENGTH, `Bio must be ${MAX_BIO_LENGTH} characters or fewer`),
   location: z.string().trim(),
   website: z
     .string()
