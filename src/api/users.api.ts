@@ -11,6 +11,7 @@ import type {
   GetUserPostsResponse,
   GetUserLikesResponse,
   GetUserLikesApiResponse,
+  SearchUsersResponse,
 } from "@/types/users.ts";
 
 const ensureSuccess = <T extends { success: boolean; message: string }>(
@@ -154,5 +155,23 @@ export const getFollowings = async (
   return ensureSuccess(
     response.data,
     "Could not load followings",
+  );
+};
+
+export const searchUsers = async (
+  q: string,
+  signal?: AbortSignal,
+) => {
+  const response = await api.get<SearchUsersResponse>(
+    "/api/users/search",
+    {
+      params: { q },
+      signal,
+    },
+  );
+
+  return ensureSuccess(
+    response.data,
+    "Could not search users",
   );
 };
