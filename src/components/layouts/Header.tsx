@@ -55,7 +55,7 @@ const Header = () => {
 
         <nav className="hidden items-center gap-6 lg:flex">
           <ModeToggle />
-          <SearchUsers/>
+          {isAuthenticated && <SearchUsers />}
           {navItems
             .filter((item) => !item.requiresAuth || isAuthenticated)
             .map(({ to, label, icon: Icon }) => (

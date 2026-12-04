@@ -72,4 +72,4 @@ export type GetUserLikesApiResponse<TPost = unknown> = UsersApiResponse<
 >;
 export type GetUserLikesResponse<TPost = unknown> = UsersApiResponse<TPost[]>;
 
-export type SearchUsersResponse = UsersApiResponse<Following[]>;
+export type SearchUsersResponse = UsersApiResponse<FollowUser[]>;
