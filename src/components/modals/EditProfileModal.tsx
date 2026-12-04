@@ -1,7 +1,10 @@
 import { useId, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { updateUserProfileSchema } from "@/schemas/users.ts";
+import {
+  MAX_BIO_LENGTH,
+  updateUserProfileSchema,
+} from "@/schemas/users.ts";
 import type { UpdateUserProfileInput } from "@/types/users.ts";
 import { MapPin, X } from "lucide-react";
 
@@ -70,6 +73,7 @@ function EditProfileForm({
   });
 
   const { errors, isSubmitting } = form.formState;
+  const bioLength = form.watch("bio")?.length ?? 0;
   const isLocating = locationStatus?.kind === "loading";
 
   const handleUseMyLocation = () => {
@@ -218,10 +222,19 @@ function EditProfileForm({
           <Textarea
             className="h-[116px] min-h-[116px] resize-none rounded-md"
             id={`${id}-bio`}
+            maxLength={MAX_BIO_LENGTH}
             placeholder="No bio yet"
             {...form.register("bio")}
+            aria-describedby={`${id}-bio-counter`}
             aria-invalid={!!errors.bio}
           />
+          <p
+            className="text-right text-xs text-content-secondary"
+            id={`${id}-bio-counter`}
+            aria-live="polite"
+          >
+            {bioLength}/{MAX_BIO_LENGTH} characters
+          </p>
           <FieldError errors={[errors.bio]} />
         </Field>
 
