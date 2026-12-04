@@ -13,6 +13,7 @@ import { useSession } from "@/hooks/auth/useSession.ts";
 import { useLogout } from "@/hooks/auth/useLogout.ts";
 import toast from "react-hot-toast";
 import { useState } from "react";
+import SearchUsers from "@/components/SearchUsers.tsx";
 
 const Header = () => {
   const { data: session } = useSession();
@@ -54,6 +55,7 @@ const Header = () => {
 
         <nav className="hidden items-center gap-6 lg:flex">
           <ModeToggle />
+          <SearchUsers/>
           {navItems
             .filter((item) => !item.requiresAuth || isAuthenticated)
             .map(({ to, label, icon: Icon }) => (
