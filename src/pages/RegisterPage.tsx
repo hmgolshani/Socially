@@ -1,5 +1,5 @@
-import { SignupForm } from "@/components/cards/signupform";
-import DotGrid from "@/components/DotGrid.tsx";
+import { SignupForm } from "@/components/forms/SignupForm";
+import DotGrid from "@/components/shared/DotGrid.tsx";
 
 const RegisterPage = () => {
   return (

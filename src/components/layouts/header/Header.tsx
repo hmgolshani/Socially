@@ -5,17 +5,17 @@ import {
   useNavigate,
 } from "react-router";
 import { cn } from "@/lib/utils.ts";
-import { ModeToggle } from "@/components/ModeToggle.tsx";
-import MobileSidebar from "@/components/layouts/MobileSidebar.tsx";
-import { navItems } from "@/components/layouts/navItems.ts";
-import AuthButton from "@/components/layouts/AuthButton.tsx";
-import NotificationBadge from "@/components/layouts/NotificationBadge.tsx";
+import { ModeToggle } from "@/components/layouts/header/ModeToggle.tsx";
+import MobileSidebar from "@/components/layouts/header/MobileSidebar.tsx";
+import { navItems } from "@/components/layouts/header/navItems.ts";
+import AuthButton from "@/components/layouts/header/AuthButton.tsx";
+import NotificationBadge from "@/components/layouts/header/NotificationBadge.tsx";
 import { useSession } from "@/hooks/auth/useSession.ts";
 import { useLogout } from "@/hooks/auth/useLogout.ts";
 import { useUnreadNotificationsCount } from "@/hooks/notifications/useUnreadNotificationsCount.ts";
 import toast from "react-hot-toast";
 import { useState } from "react";
-import SearchUsers from "@/components/SearchUsers.tsx";
+import SearchUsers from "@/components/layouts/header/SearchUsers.tsx";
 
 const Header = () => {
   const { data: session } = useSession();

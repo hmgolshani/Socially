@@ -1,5 +1,5 @@
 import { RotateCwIcon, TriangleAlertIcon } from "lucide-react";
-import UserCard, { type RecommendedUser } from "@/components/cards/recommendedCard/UserCard.tsx";
+import UserCard, { type RecommendedUser } from "@/components/cards/UserCard.tsx";
 import UserCardSkeleton from "@/components/skeletons/UserCardSkeleton.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { useRecommendedUsers } from "@/hooks/users/useRecommendedUsers.ts";

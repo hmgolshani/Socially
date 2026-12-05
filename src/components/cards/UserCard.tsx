@@ -1,6 +1,6 @@
 import { useState } from "react";
-import UserAvatar from "@/components/ui/UserAvatar.tsx";
-import FollowButton from "@/components/cards/FollowButton.tsx";
+import UserAvatar from "@/components/shared/UserAvatar.tsx";
+import FollowButton from "@/components/shared/FollowButton.tsx";
 import UserLink from "@/components/shared/UserLink.tsx";
 
 export type RecommendedUser = {

@@ -1,59 +1,59 @@
-import { type ComponentProps, useState } from "react";
+import  { type ComponentProps, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/utils.ts";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   Field,
-  FieldDescription,
-  FieldError,
+  FieldDescription, FieldError,
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { loginSchema } from "@/schemas/auth.ts";
-import type { LoginFormValues } from "@/types/auth.ts";
 import { useForm } from "react-hook-form";
-import { useLogin } from "@/hooks/auth/useLogin.ts";
+import type { RegisterFormValues } from "@/types/auth.ts";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { registerSchema } from "@/schemas/auth.ts";
+import { useRegister } from "@/hooks/auth/useRegister.ts";
 import toast from "react-hot-toast";
 import { isAxiosError } from "axios";
 import { Eye, EyeOff } from "lucide-react";
 
-export function LoginForm({ className, ...props }: ComponentProps<"div">) {
-  const form = useForm<LoginFormValues>({
-    resolver: zodResolver(loginSchema),
+export function SignupForm({ className, ...props }: ComponentProps<"div">) {
+  const form = useForm<RegisterFormValues>({
+    resolver: zodResolver(registerSchema),
     defaultValues: {
+      name: "",
       email: "",
       password: "",
     },
   });
 
-  const { mutate, isPending } = useLogin();
+  const { mutate, isPending } = useRegister();
 
   const navigate = useNavigate();
 
-  const onSubmit = (value:LoginFormValues) => {
+  const onSubmit = (value:RegisterFormValues) => {
     mutate(value, {
       onSuccess: () => {
-        toast.success("Logged in successfully");
-        navigate("/",{replace:true})
+        toast.success("Account created successfully");
+        navigate("/", { replace: true });
       },
       onError: (error) => {
         if (isAxiosError(error)) {
-          const data = error.response?.data;
           toast.error(
-            (typeof data?.error === "string" ? data.error : data?.message) ||"Login failed. Please try again "
+            error.response?.data?.message || "Registration failed . Please try again.",
           );
         } else {
           toast.error("Something went wrong.");
         }
       },
     });
-  };
-
-  const { errors } = form.formState;
+  }
+  
+  const {errors} =form.formState;
   const [showPassword, setShowPassword] = useState(false);
+
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card className="overflow-hidden p-0">
@@ -65,11 +65,25 @@ export function LoginForm({ className, ...props }: ComponentProps<"div">) {
           >
             <FieldGroup className="gap-6">
               <div className="flex flex-col gap-2 text-center">
-                <h1 className="text-3xl font-bold">Welcome back</h1>
+                <h1 className="text-3xl font-bold">Create your account</h1>
                 <p className="text-sm text-muted-foreground">
-                  Log in to see what your friends are sharing.
+                  Join Socially and start sharing your moments.{" "}
                 </p>
               </div>
+
+              <Field data-invalid={!!errors.name}>
+                <FieldLabel htmlFor="name">Name</FieldLabel>
+                <Input
+                  id="name"
+                  type="text"
+                  autoComplete="name"
+                  placeholder="Enter your name"
+                  className="h-11"
+                  {...form.register("name")}
+                  aria-invalid={!!errors.name}
+                />
+                <FieldError errors={[errors.name]} />
+              </Field>
 
               <Field data-invalid={!!errors.email}>
                 <FieldLabel htmlFor="email">Email</FieldLabel>
@@ -78,9 +92,9 @@ export function LoginForm({ className, ...props }: ComponentProps<"div">) {
                   type="email"
                   autoComplete="email"
                   placeholder="m@example.com"
-                  aria-invalid={!!errors.email}
                   className="h-11"
                   {...form.register("email")}
+                  aria-invalid={!!errors.email}
                 />
                 <FieldError errors={[errors.email]} />
               </Field>
@@ -112,23 +126,26 @@ export function LoginForm({ className, ...props }: ComponentProps<"div">) {
 
               <Button
                 type="submit"
+
                 loading={isPending}
                 className="h-11 w-full cursor-pointer"
               >
-                Login
+                Create Account
               </Button>
 
               <FieldDescription className="text-center">
-                New to Socially?{"  "}
+                Already on Socially?{" "}
                 <Link
-                  to="/register"
+                  to="/login"
                   className="underline underline-offset-4 hover:text-foreground"
                 >
-                  Create an account
+                  Log in
                 </Link>
               </FieldDescription>
             </FieldGroup>
           </form>
+
+          <div className="hidden bg-muted md:block" aria-hidden="true" />
         </CardContent>
       </Card>
     </div>

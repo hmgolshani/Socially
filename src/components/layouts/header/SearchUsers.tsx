@@ -13,7 +13,7 @@ import {
 import { useSearchUsers } from "@/hooks/users/useSearchUsers.ts";
 import { useNavigate } from "react-router";
 import { getUsername } from "@/lib/user.ts";
-import UserAvatar from "@/components/ui/UserAvatar.tsx";
+import UserAvatar from "@/components/shared/UserAvatar.tsx";
 
 const SearchUsers = () => {
   const navigate = useNavigate();
