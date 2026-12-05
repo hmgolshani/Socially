@@ -56,7 +56,7 @@ const FollowListModal = ({
           </DialogTitle>
         </DialogHeader>
 
-        <div className="max-h-[400px] overflow-y-auto">
+        <div className="max-h-[400px] overflow-y-auto follow-list-scroll">
           {isPaused ? (
             <p
               role="status"
