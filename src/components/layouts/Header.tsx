@@ -9,8 +9,10 @@ import { ModeToggle } from "@/components/ModeToggle.tsx";
 import MobileSidebar from "@/components/layouts/MobileSidebar.tsx";
 import { navItems } from "@/components/layouts/navItems.ts";
 import AuthButton from "@/components/layouts/AuthButton.tsx";
+import NotificationBadge from "@/components/layouts/NotificationBadge.tsx";
 import { useSession } from "@/hooks/auth/useSession.ts";
 import { useLogout } from "@/hooks/auth/useLogout.ts";
+import { useUnreadNotificationsCount } from "@/hooks/notifications/useUnreadNotificationsCount.ts";
 import toast from "react-hot-toast";
 import { useState } from "react";
 import SearchUsers from "@/components/SearchUsers.tsx";
@@ -18,6 +20,7 @@ import SearchUsers from "@/components/SearchUsers.tsx";
 const Header = () => {
   const { data: session } = useSession();
   const isAuthenticated = !!session?.data?.user;
+  const unreadCount = useUnreadNotificationsCount(isAuthenticated);
 
   const navigate = useNavigate();
 
@@ -65,7 +68,15 @@ const Header = () => {
                 end={to === "/"}
                 className={navLinkClass}
               >
-                <Icon size={18} />
+                <span className="relative inline-flex shrink-0">
+                  <Icon size={18} />
+                  {to === "/notifications" && (
+                    <NotificationBadge
+                      count={unreadCount}
+                      className="absolute -top-1.5 -right-1.5"
+                    />
+                  )}
+                </span>
                 {label}
               </NavLink>
             ))}
@@ -77,6 +88,7 @@ const Header = () => {
         </nav>
         <MobileSidebar
           isAuthenticated={isAuthenticated}
+          unreadCount={unreadCount}
           navLinkClass={navLinkClass}
           onLogout={handleLogout}
           loading={isPending}
