@@ -1,6 +1,9 @@
+import { Link } from "react-router";
 import UserLink from "@/components/shared/UserLink.tsx";
+import { getHashtagPath } from "@/lib/hashtag.ts";
 
-const TOKEN_REGEX = /(https?:\/\/\S+|www\.\S+|(?<![\w.])@[\w.-]+)/g;
+const TOKEN_REGEX =
+  /(https?:\/\/\S+|www\.\S+|(?<![\w.])@[\w.-]+|(?<![\p{L}\p{N}_&])#[\p{L}\p{N}_]+)/gu;
 const TRAILING_PUNCTUATION = /[.,!?:;)\]]+$/;
 
 const linkClassName = "break-all text-brand-main hover:underline";
@@ -27,6 +30,21 @@ const LinkifiedText = ({ text }: LinkifiedTextProps) => {
           <UserLink username={username} className={linkClassName}>
             {token}
           </UserLink>
+          {trailing}
+        </span>
+      );
+    }
+
+    if (token.startsWith("#")) {
+      return (
+        <span key={index}>
+          <Link
+            to={getHashtagPath(token.slice(1))}
+            dir="auto"
+            className={linkClassName}
+          >
+            {token}
+          </Link>
           {trailing}
         </span>
       );
