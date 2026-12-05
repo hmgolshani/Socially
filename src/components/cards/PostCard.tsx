@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import {
   CheckIcon,
@@ -34,7 +34,7 @@ import {
   MAX_POST_LENGTH,
   MIN_CONTENT_LENGTH,
 } from "@/lib/constants.ts";
-import { formatTimeAgo } from "@/lib/date.ts";
+import { formatFullDate, formatTimeAgo } from "@/lib/date.ts";
 import { getErrorMessage } from "@/lib/error.ts";
 import { getImageUrl } from "@/lib/image.ts";
 import { getUsername } from "@/lib/user.ts";
@@ -44,6 +44,7 @@ import type { Comment, Post, PostAuthor } from "@/types/post.ts";
 
 type PostCardProps = {
   post: Post;
+  defaultShowComments?: boolean;
 };
 
 const AuthorAvatar = ({ user }: { user: PostAuthor }) => {
@@ -87,9 +88,13 @@ const AuthorInfo = ({
         <span className="hidden text-xs text-content-secondary sm:inline">
           •
         </span>
-        <span className="shrink-0 text-xs text-content-secondary">
+        <time
+          dateTime={createdAt}
+          title={formatFullDate(createdAt)}
+          className="shrink-0 text-xs text-content-secondary"
+        >
           {formatTimeAgo(createdAt)}
-        </span>
+        </time>
       </div>
       <UserLink
         username={username}
@@ -270,7 +275,10 @@ const CommentItem = ({ comment, postId, currentUser }: CommentItemProps) => {
             onSave={handleSave}
           />
         ) : (
-          <p className="mt-1 text-sm break-words whitespace-pre-wrap text-content-primary">
+          <p
+            dir="auto"
+            className="mt-1 text-sm break-words whitespace-pre-wrap text-content-primary"
+          >
             <LinkifiedText text={comment.content} />
           </p>
         )}
@@ -288,15 +296,20 @@ const CommentItem = ({ comment, postId, currentUser }: CommentItemProps) => {
   );
 };
 
-const PostCard = ({ post }: PostCardProps) => {
-  const [showComments, setShowComments] = useState(false);
+const PostCard = ({ post, defaultShowComments = false }: PostCardProps) => {
+  const [showComments, setShowComments] = useState(defaultShowComments);
   const [comment, setComment] = useState("");
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [newImage, setNewImage] = useState<File>();
   const [newImagePreview, setNewImagePreview] = useState<string>();
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [isClamped, setIsClamped] = useState(false);
+  const [showHeart, setShowHeart] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLParagraphElement>(null);
+  const heartTimeout = useRef<number>(undefined);
 
   const navigate = useNavigate();
   const { data: session } = useSession();
@@ -314,6 +327,17 @@ const PostCard = ({ post }: PostCardProps) => {
     document.addEventListener("pointerdown", handlePointerDown);
     return () => document.removeEventListener("pointerdown", handlePointerDown);
   }, [currentUser, showComments]);
+
+  useLayoutEffect(() => {
+    const element = contentRef.current;
+    if (!element || isExpanded) return;
+
+    const observer = new ResizeObserver(() => {
+      setIsClamped(element.scrollHeight > element.clientHeight);
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [post.content, isEditing, isExpanded]);
 
   const toggleLike = useToggleLike();
   const deletePost = useDeletePost();
@@ -343,6 +367,22 @@ const PostCard = ({ post }: PostCardProps) => {
         },
       },
     );
+  };
+
+  const handleDoubleClickLike = () => {
+    if (!currentUser || isOwner) return;
+
+    window.getSelection()?.removeAllRanges();
+    window.clearTimeout(heartTimeout.current);
+    setShowHeart(true);
+    heartTimeout.current = window.setTimeout(() => setShowHeart(false), 600);
+
+    if (!isLiked) handleLike();
+  };
+
+  const handleContentDoubleClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest("a, button")) return;
+    handleDoubleClickLike();
   };
 
   const handleComment = () => {
@@ -474,11 +514,29 @@ const PostCard = ({ post }: PostCardProps) => {
               </div>
             </EditContentForm>
           ) : (
-            <>
+            <div className="relative" onDoubleClick={handleContentDoubleClick}>
               {post.content && (
-                <p className="mt-1 text-sm break-words whitespace-pre-wrap text-content-primary">
-                  <LinkifiedText text={post.content} />
-                </p>
+                <>
+                  <p
+                    ref={contentRef}
+                    dir="auto"
+                    className={cn(
+                      "mt-1 text-sm break-words whitespace-pre-wrap text-content-primary",
+                      !isExpanded && "line-clamp-5",
+                    )}
+                  >
+                    <LinkifiedText text={post.content} />
+                  </p>
+                  {(isClamped || isExpanded) && (
+                    <button
+                      type="button"
+                      onClick={() => setIsExpanded((prev) => !prev)}
+                      className="mt-1 text-sm font-medium text-content-secondary hover:underline"
+                    >
+                      {isExpanded ? "Show less" : "Show more"}
+                    </button>
+                  )}
+                </>
               )}
 
               {post.image && (
@@ -486,11 +544,20 @@ const PostCard = ({ post }: PostCardProps) => {
                   <ImagePreviewModal
                     src={getImageUrl(post.image)}
                     alt={`Image posted by ${post.author.name}`}
+                    onDoubleClick={handleDoubleClickLike}
                     className="aspect-square w-full rounded-xl border border-layout-border object-cover sm:size-80"
                   />
                 </div>
               )}
-            </>
+
+              <HeartIcon
+                aria-hidden
+                className={cn(
+                  "pointer-events-none absolute top-1/2 left-1/2 size-16 -translate-x-1/2 -translate-y-1/2 fill-content-red text-content-red opacity-0 transition-opacity duration-300 motion-reduce:transition-none",
+                  showHeart && "opacity-100",
+                )}
+              />
+            </div>
           )}
         </div>
       </div>
