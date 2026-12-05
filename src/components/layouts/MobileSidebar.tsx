@@ -1,29 +1,56 @@
 import { ModeToggle } from "@/components/ModeToggle.tsx";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet.tsx";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet.tsx";
 import { Button } from "@/components/ui/button.tsx";
-import { Menu} from "lucide-react";
+import { Menu } from "lucide-react";
 import { NavLink, type NavLinkRenderProps } from "react-router";
 import { navItems } from "@/components/layouts/navItems.ts";
 import AuthButton from "@/components/layouts/AuthButton.tsx";
+import NotificationBadge from "@/components/layouts/NotificationBadge.tsx";
 import SearchUsers from "@/components/SearchUsers.tsx";
 
 type MobileSidebarProps = {
   isAuthenticated: boolean;
-  navLinkClass:(props:NavLinkRenderProps) => string ;
+  unreadCount: number;
+  navLinkClass: (props: NavLinkRenderProps) => string;
   onLogout: () => void;
   loading: boolean;
-  open:boolean;
-  onOpenChange:(open:boolean) => void;
-}
-const MobileSidebar = ({isAuthenticated,navLinkClass,onLogout,loading ,open,onOpenChange}:MobileSidebarProps) => {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+};
+
+const MobileSidebar = ({
+  isAuthenticated,
+  unreadCount,
+  navLinkClass,
+  onLogout,
+  loading,
+  open,
+  onOpenChange,
+}: MobileSidebarProps) => {
   return (
     <div className="flex items-center gap-4 lg:hidden">
       <ModeToggle />
       {isAuthenticated && <SearchUsers />}
 
       <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetTrigger render={<Button size="icon" />} aria-label="Open menu">
+        <SheetTrigger
+          render={<Button size="icon" className="relative" />}
+          aria-label="Open menu"
+        >
           <Menu size={18} />
+          {isAuthenticated && (
+            <NotificationBadge
+              count={unreadCount}
+              dot
+              className="absolute -top-1 -right-1"
+            />
+          )}
         </SheetTrigger>
 
         <SheetContent side="right" className="w-3/4">
@@ -41,7 +68,15 @@ const MobileSidebar = ({isAuthenticated,navLinkClass,onLogout,loading ,open,onOp
                   className={navLinkClass}
                   onClick={() => onOpenChange(false)}
                 >
-                  <Icon size={18} />
+                  <span className="relative inline-flex shrink-0">
+                    <Icon size={18} />
+                    {to === "/notifications" && (
+                      <NotificationBadge
+                        count={unreadCount}
+                        className="absolute -top-1.5 -right-1.5"
+                      />
+                    )}
+                  </span>
                   {label}
                 </NavLink>
               ))}
