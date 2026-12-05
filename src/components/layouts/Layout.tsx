@@ -1,10 +1,10 @@
 import { Outlet, useLocation } from "react-router";
-import Header from "@/components/layouts/Header.tsx";
+import Header from "@/components/layouts/header/Header.tsx";
 import SideProfileCard from "@/components/cards/SideProfileCard.tsx";
 import SideSignInCard from "@/components/cards/SideSignInCard.tsx";
-import RecommendedUserCard from "@/components/cards/recommendedCard/RecommendedUserCard.tsx";
-import { cn } from "cn";
-import { BackToTop } from "@/components/ui/back-to-top.tsx";
+import RecommendedUserCard from "@/components/cards/RecommendedUserCard.tsx";
+import { cn } from "@/lib/utils.ts";
+import { BackToTop } from "@/components/shared/BackToTop.tsx";
 import { useSession } from "@/hooks/auth/useSession.ts";
 import SideProfileCardSkeleton from "@/components/skeletons/SideProfileCardSkeleton.tsx";
 import { useUser } from "@/hooks/users/useUser.ts";

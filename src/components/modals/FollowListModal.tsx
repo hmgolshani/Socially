@@ -5,14 +5,14 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import UserAvatar from "@/components/ui/UserAvatar.tsx";
+import UserAvatar from "@/components/shared/UserAvatar.tsx";
 import FollowListSkeleton from "@/components/skeletons/FollowListSkeleton";
 import type { FollowUser } from "@/types/users.ts";
 import type { FollowListType } from "@/hooks/users/useFollowList";
 import UserLink from "@/components/shared/UserLink.tsx";
 import { getUsername } from "@/lib/user.ts";
 
-import FollowButton from "@/components/cards/FollowButton";
+import FollowButton from "@/components/shared/FollowButton";
 import { useSession } from "@/hooks/auth/useSession";
 import { useFollowList } from "@/hooks/users/useFollowList";
 

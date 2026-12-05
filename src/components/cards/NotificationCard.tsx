@@ -5,7 +5,7 @@ import {
   UserPlusIcon,
 } from "lucide-react";
 import UserLink from "@/components/shared/UserLink.tsx";
-import UserAvatar from "@/components/ui/UserAvatar.tsx";
+import UserAvatar from "@/components/shared/UserAvatar.tsx";
 import { formatTimeAgo } from "@/lib/date.ts";
 import { cn } from "@/lib/utils.ts";
 import type { Notification, NotificationType } from "@/types/notification.ts";

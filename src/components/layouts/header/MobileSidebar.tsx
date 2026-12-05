@@ -1,4 +1,4 @@
-import { ModeToggle } from "@/components/ModeToggle.tsx";
+import { ModeToggle } from "@/components/layouts/header/ModeToggle.tsx";
 import {
   Sheet,
   SheetContent,
@@ -9,10 +9,10 @@ import {
 import { Button } from "@/components/ui/button.tsx";
 import { Menu } from "lucide-react";
 import { NavLink, type NavLinkRenderProps } from "react-router";
-import { navItems } from "@/components/layouts/navItems.ts";
-import AuthButton from "@/components/layouts/AuthButton.tsx";
-import NotificationBadge from "@/components/layouts/NotificationBadge.tsx";
-import SearchUsers from "@/components/SearchUsers.tsx";
+import { navItems } from "@/components/layouts/header/navItems.ts";
+import AuthButton from "@/components/layouts/header/AuthButton.tsx";
+import NotificationBadge from "@/components/layouts/header/NotificationBadge.tsx";
+import SearchUsers from "@/components/layouts/header/SearchUsers.tsx";
 
 type MobileSidebarProps = {
   isAuthenticated: boolean;

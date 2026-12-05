@@ -1,9 +1,9 @@
 import { useRef, useState } from "react";
 import { ImageIcon, SendIcon, XIcon } from "lucide-react";
 import toast from "react-hot-toast";
-import CharacterCount from "@/components/CharacterCount.tsx";
+import CharacterCount from "@/components/shared/CharacterCount.tsx";
 import ImagePreviewModal from "@/components/modals/ImagePreviewModal.tsx";
-import UserAvatar from "@/components/ui/UserAvatar.tsx";
+import UserAvatar from "@/components/shared/UserAvatar.tsx";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner.tsx";

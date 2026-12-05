@@ -1,4 +1,4 @@
-import UserAvatar from "@/components/ui/UserAvatar.tsx";
+import UserAvatar from "@/components/shared/UserAvatar.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { Plus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";

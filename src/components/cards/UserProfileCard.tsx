@@ -2,7 +2,7 @@ import { CalendarDays, SquarePen } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
-import UserAvatar from "@/components/ui/UserAvatar.tsx";
+import UserAvatar from "@/components/shared/UserAvatar.tsx";
 import FollowListModal from "@/components/modals/FollowListModal";
 import { LinkIcon, MapPinIcon } from "lucide-react";
 import { getWebsiteHref } from "@/lib/user.ts";

@@ -8,7 +8,7 @@ import NotFoundPage from "@/pages/NotFoundPage.tsx";
 import Layout from "@/components/layouts/Layout.tsx";
 import ProtectedRoute from "@/routes/ProtectedRoute.tsx";
 import GuestRoute from "@/routes/GuestRoute.tsx";
-import GlobalLoader from "@/components/GlobalLoader.tsx";
+import GlobalLoader from "@/components/layouts/GlobalLoader.tsx";
 import { useSession } from "@/hooks/auth/useSession.ts";
 
 const App = () => {

@@ -10,13 +10,13 @@ import {
   Trash2Icon,
 } from "lucide-react";
 import toast from "react-hot-toast";
-import UserAvatar from "@/components/ui/UserAvatar.tsx";
+import UserAvatar from "@/components/shared/UserAvatar.tsx";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner.tsx";
 import { Textarea } from "@/components/ui/textarea";
-import CharacterCount from "@/components/CharacterCount.tsx";
-import LinkifiedText from "@/components/LinkifiedText.tsx";
+import CharacterCount from "@/components/shared/CharacterCount.tsx";
+import LinkifiedText from "@/components/shared/LinkifiedText.tsx";
 import ImagePreviewModal from "@/components/modals/ImagePreviewModal.tsx";
 import DeletePostModal from "@/components/modals/DeletePostModal.tsx";
 import UserLink from "@/components/shared/UserLink.tsx";

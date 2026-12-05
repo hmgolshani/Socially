@@ -3,7 +3,7 @@ import { isAxiosError } from "axios";
 import OwnProfile from "@/components/cards/OwnProfile";
 import UserProfileCard from "@/components/cards/UserProfileCard";
 import UserProfilePostsTabs from "@/components/cards/UserProfilePostsTabs.tsx";
-import FollowButton from "@/components/cards/FollowButton";
+import FollowButton from "@/components/shared/FollowButton";
 import UserProfileSkeleton from "@/components/skeletons/UserProfileSkeleton";
 import { Button } from "@/components/ui/button";
 import { useUserProfile } from "@/hooks/users/useUserProfile";

@@ -1,4 +1,4 @@
-import UserAvatar from "@/components/ui/UserAvatar.tsx";
+import UserAvatar from "@/components/shared/UserAvatar.tsx";
 import { Separator } from "@/components/ui/separator";
 import { MapPinIcon, LinkIcon } from "lucide-react";
 import { useState } from "react";

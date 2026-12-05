@@ -1,6 +1,6 @@
 import * as React from "react"
 import { ArrowUpIcon } from "lucide-react"
-import { cn } from "@/lib/utils"
+import { cn } from "@/lib/utils.ts"
 
 /**
  * A floating back to top button that appears after the reader scrolls, with a ring that fills as they progress.
