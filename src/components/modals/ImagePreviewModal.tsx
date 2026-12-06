@@ -1,3 +1,4 @@
+import { useRef, useState } from "react";
 import { XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -5,24 +6,55 @@ import {
   DialogClose,
   DialogContent,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 
 type ImagePreviewModalProps = {
   src?: string;
   alt: string;
   className?: string;
+  onDoubleClick?: () => void;
 };
 
-const ImagePreviewModal = ({ src, alt, className }: ImagePreviewModalProps) => {
+const DOUBLE_CLICK_DELAY = 250;
+
+const ImagePreviewModal = ({
+  src,
+  alt,
+  className,
+  onDoubleClick,
+}: ImagePreviewModalProps) => {
+  const [open, setOpen] = useState(false);
+  const clickTimeout = useRef<number>(undefined);
+
+  const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+    if (!onDoubleClick) {
+      setOpen(true);
+      return;
+    }
+
+    window.clearTimeout(clickTimeout.current);
+
+    if (e.detail > 1) {
+      onDoubleClick();
+      return;
+    }
+
+    clickTimeout.current = window.setTimeout(
+      () => setOpen(true),
+      DOUBLE_CLICK_DELAY,
+    );
+  };
+
   return (
-    <Dialog>
-      <DialogTrigger
-        render={<button type="button" aria-label="View image" />}
+    <Dialog open={open} onOpenChange={setOpen}>
+      <button
+        type="button"
+        aria-label="View image"
+        onClick={handleClick}
         className="block cursor-zoom-in rounded-xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
         <img src={src} alt={alt} loading="lazy" className={className} />
-      </DialogTrigger>
+      </button>
 
       <DialogContent
         showCloseButton={false}

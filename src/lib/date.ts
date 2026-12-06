@@ -20,5 +20,13 @@ export const formatTimeAgo = (date: string) => {
   return "just now";
 };
 
+const fullDateFormat = new Intl.DateTimeFormat("en", {
+  dateStyle: "medium",
+  timeStyle: "short",
+});
+
+export const formatFullDate = (date: string) =>
+  fullDateFormat.format(new Date(date));
+
 export const hoursAgo = (hours: number) =>
   new Date(Date.now() - hours * 60 * 60 * 1000).toISOString();
