@@ -55,10 +55,7 @@ export default function OwnProfile() {
     }
   };
 
-  const joinedDate = new Intl.DateTimeFormat("en-US", {
-    month: "long",
-    year: "numeric",
-  }).format(new Date(user.createdAt));
+  const joinedDate = user.createdAt
 
   return (
     <div className="flex flex-col gap-6">

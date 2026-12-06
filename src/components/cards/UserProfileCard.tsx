@@ -10,6 +10,7 @@ import {
   useFollowList,
   type FollowListType,
 } from "@/hooks/users/useFollowList";
+import { formatFullDate, formatTimeAgo } from "@/lib/date.ts";
 
 type ProfileActionLabel = "Edit Profile" | "Follow" | "Unfollow";
 
@@ -84,7 +85,7 @@ export default function UserProfileCard({
             @{username.replace(/^@/, "")}
           </p>
         )}
-        <p className="mt-3 max-w-xl whitespace-pre-wrap text-sm text-content-secondary">
+        <p className="mt-3 max-w-xl text-sm whitespace-pre-wrap text-content-secondary">
           {bio?.trim() || "No bio yet."}
         </p>
       </div>
@@ -164,7 +165,12 @@ export default function UserProfileCard({
 
       <p className="mt-5 flex items-center gap-2 text-xs text-content-secondary">
         <CalendarDays aria-hidden="true" className="size-4" />
-        <span>Joined {joinedDate}</span>
+        <span className="hover:cursor-pointer">
+          Joined{" "}
+          <time dateTime={joinedDate} title={formatFullDate(joinedDate)}>
+            {formatTimeAgo(joinedDate)}
+          </time>
+        </span>
       </p>
 
       <FollowListModal
