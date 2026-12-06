@@ -4,7 +4,7 @@ import type { GetUserPostsResponse } from "@/types/users.ts";
 
 export const useUserPosts = <TPost = unknown>(id: string | undefined) => {
   return useQuery<GetUserPostsResponse<TPost>, Error>({
-    queryKey: ["users", "posts", id],
+    queryKey: ["posts", "user", id],
     queryFn: ({ signal }) => {
       if (!id) {
         throw new Error("User ID is required");
