@@ -1,13 +1,17 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { updateComment } from "@/api/post.api.ts";
-import { POSTS_QUERY_KEY } from "@/hooks/post/usePosts.ts";
+import { refetchPostsWhen } from "@/hooks/post/usePosts.ts";
 
 export const useUpdateComment = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: updateComment,
-    onSuccess: () => {
-      return queryClient.invalidateQueries({ queryKey: POSTS_QUERY_KEY });
+    onSuccess: (_data, { postId, commentId, content }) => {
+      return refetchPostsWhen(queryClient, postId, (post) =>
+        post.comments.some(
+          (comment) => comment.id === commentId && comment.content === content,
+        ),
+      );
     },
   });
 };

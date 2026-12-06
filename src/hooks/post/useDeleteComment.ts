@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { deleteComment } from "@/api/post.api.ts";
-import { POSTS_QUERY_KEY } from "@/hooks/post/usePosts.ts";
+import { POSTS_QUERY_KEY, refetchPostsWhen } from "@/hooks/post/usePosts.ts";
 import type { Post } from "@/types/post.ts";
 
 export const useDeleteComment = () => {
@@ -33,8 +33,12 @@ export const useDeleteComment = () => {
     onError: (_error, _values, context) => {
       queryClient.setQueryData(POSTS_QUERY_KEY, context?.previousPosts);
     },
-    onSettled: () => {
-      return queryClient.invalidateQueries({ queryKey: POSTS_QUERY_KEY });
+    onSuccess: (_data, { postId, commentId }) => {
+      return refetchPostsWhen(
+        queryClient,
+        postId,
+        (post) => !post.comments.some((comment) => comment.id === commentId),
+      );
     },
   });
 };
