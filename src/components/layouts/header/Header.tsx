@@ -14,7 +14,6 @@ import { useSession } from "@/hooks/auth/useSession.ts";
 import { useLogout } from "@/hooks/auth/useLogout.ts";
 import { useUnreadNotificationsCount } from "@/hooks/notifications/useUnreadNotificationsCount.ts";
 import toast from "react-hot-toast";
-import { useState } from "react";
 import SearchUsers from "@/components/layouts/header/SearchUsers.tsx";
 
 const Header = () => {
@@ -26,13 +25,10 @@ const Header = () => {
 
   const { mutate: logout, isPending } = useLogout();
 
-  const [mobileOpen, setMobileOpen] = useState(false);
-
   const handleLogout = () => {
     logout(undefined, {
       onSuccess: () => {
         toast.success("Logged out successfully");
-        setMobileOpen(false);
         navigate("/", { replace: true });
       },
       onError: () => {
@@ -89,11 +85,9 @@ const Header = () => {
         <MobileSidebar
           isAuthenticated={isAuthenticated}
           unreadCount={unreadCount}
-          navLinkClass={navLinkClass}
           onLogout={handleLogout}
           loading={isPending}
-          open={mobileOpen}
-          onOpenChange={setMobileOpen}
+
         />
       </div>
     </header>

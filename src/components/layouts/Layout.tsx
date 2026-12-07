@@ -36,7 +36,7 @@ const Layout = () => {
                 user={{
                   id: sessionUser.id,
                   name: profileUser?.name ?? sessionUser.name,
-                  username: getUsername(profileUser?.email ?? sessionUser.email),
+                  username: getUsername(profileUser?.email ?? sessionUser.email,),
                   image: profileUser?.image ?? sessionUser.image,
                   followers: profileUser?._count.followers,
                   following: profileUser?._count.followings,
@@ -50,7 +50,12 @@ const Layout = () => {
           </div>
         </aside>
 
-        <main className={cn("min-w-0", isNotificationsPage && "xl:col-span-2")}>
+        <main
+          className={cn(
+            "min-w-0 pb-20 lg:pb-0",
+            isNotificationsPage && "xl:col-span-2",
+          )}
+        >
           <Outlet />
         </main>
 
@@ -62,7 +67,10 @@ const Layout = () => {
           </aside>
         )}
       </div>
-      <BackToTop threshold={400} className="right-6 bottom-6 cursor-pointer" />
+      <BackToTop
+        threshold={400}
+        className="right-6 bottom-20 cursor-pointer lg:bottom-6"
+      />
     </div>
   );
 };
