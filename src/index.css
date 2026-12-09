@@ -203,9 +203,52 @@
     @apply border-border outline-ring/50;
   }
   html {
-    @apply font-sans;
+    @apply bg-background font-sans;
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: var(--muted-foreground) transparent;
   }
   body {
     @apply bg-background text-foreground;
+  }
+}
+
+/* Followers & Following modal scrollbar */
+.follow-list-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+.follow-list-scroll:hover,
+.follow-list-scroll:focus-within {
+  scrollbar-color: var(--content-tertiary) transparent;
+}
+
+@supports selector(::-webkit-scrollbar) {
+  .follow-list-scroll {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+
+  .follow-list-scroll::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  .follow-list-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .follow-list-scroll::-webkit-scrollbar-thumb {
+    background: transparent;
+    border-radius: 9999px;
+  }
+
+  .follow-list-scroll:hover::-webkit-scrollbar-thumb,
+  .follow-list-scroll:focus-within::-webkit-scrollbar-thumb {
+    background: var(--content-tertiary);
+  }
+
+  .follow-list-scroll::-webkit-scrollbar-thumb:hover {
+    background: var(--content-secondary);
   }
 }
